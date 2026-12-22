@@ -1,0 +1,16 @@
+kernel 7.0.0-1020-azure, vkms: /sys/devices/faux/vkms/drm/card0, uinput: /dev/uinput
+PASS no Renoise: message, then back to the MPC
+PASS MPC software stopped, then restarted
+PASS drive writable from inside
+PASS Renoise started
+PASS sound opened with 2 channels at 44100 Hz
+PASS what Renoise made was played (two blocks may miss at start and end)
+PASS sound never late, until the overload test
+PASS sound device never ran dry, not even then
+PASS sliding needs no drawing by Renoise
+typed: 22 40 23 c2a3 61 40 22 23 61 
+PASS UK layout: USB keyboard and on-screen keyboard
+PASS our settings accepted
+PASS quits when asked
+PASS nothing left mounted
+PASS RAM copy and lock removed

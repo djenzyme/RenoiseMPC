@@ -1,0 +1,42 @@
+ready
+tap 640 400 -> panel 1024 1024
+tap 75 14 -> panel 35 1928
+tap 142 496 -> panel 1269 1820
+tap 931 32 -> panel 81 558
+tap 75 14 -> panel 35 1928
+tap 640 330 -> panel 844 1024
+tap 270 14 -> panel 35 1616
+tap 290 203 -> panel 519 1584
+tap 640 400 -> panel 1024 1024
+key ['3', '1']
+key ['40', '1']
+key ['43', '0']
+key ['4', '1']
+key ['30', '0']
+key ['57', '0']
+tap 95 698 -> panel 1786 1896
+tap 217 508 -> panel 1300 1700
+tap 95 698 -> panel 1786 1896
+tap 1041 635 -> panel 1625 382
+tap 95 698 -> panel 1786 1896
+tap 302 508 -> panel 1300 1564
+tap 200 635 -> panel 1625 1728
+tap 964 215 -> panel 550 505
+slide [900, 400, 500, 400]
+tap 40 14 -> panel 35 1984
+tap 640 330 -> panel 844 1024
+slide [500, 600, 500, 300]
+key ['3', '1']
+key ['40', '1']
+key ['43', '0']
+key ['4', '1']
+key ['30', '0']
+tap 95 698 -> panel 1786 1896
+tap 217 508 -> panel 1300 1700
+tap 95 698 -> panel 1786 1896
+tap 1041 635 -> panel 1625 382
+tap 95 698 -> panel 1786 1896
+tap 302 508 -> panel 1300 1564
+tap 200 635 -> panel 1625 1728
+tap 170 580 -> panel 1484 1776
+tap 640 477 -> panel 1221 1024

@@ -1,0 +1,27 @@
+pcm_type.mpc { lib "/opt/mpc/mpc-pcm.so" }  pcm.mpc_out { type mpc slave "mpc_hw" }
+pcm.mpc_hw { type plug slave.pcm { type jack playback_ports { 0 system:playback_1 1 system:playback_2 } capture_ports { 0 system:capture_1 1 system:capture_2 } } }
+pcm.mpc_in { type plug slave.pcm "null" }
+cat: /proc/asound/card0/stream0: No such file or directory
+null
+    Discard all samples (playback) or generate zero samples (capture)
+lavrate
+    Rate Converter Plugin Using Libav/FFmpeg Library
+samplerate
+    Rate Converter Plugin Using Samplerate Library
+speexrate
+    Rate Converter Plugin Using Speex Resampler
+jack
+    JACK Audio Connection Kit
+oss
+    Open Sound System
+pulse
+    PulseAudio Sound Server
+speex
+    Plugin using Speex DSP (resample, agc, denoise, echo, dereverb)
+upmix
+    Plugin for channel upmix (4,6,8)
+vdownmix
+    Plugin for channel downmix (stereo) with a simple spacialization
+mpc_out
+mpc_hw
+mpc_in

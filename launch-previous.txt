@@ -1,0 +1,6 @@
+Renoise launch Tue Dec 22 22:31:45 UTC 2026, drive: /media/MPC TEST
+no Renoise download (*linux_arm64*.tar.gz) in /media/MPC TEST/Launchers/Renoise
+using 
+unpacked to RAM: 723.2M
+session ended with status 1
+restarting MPC software

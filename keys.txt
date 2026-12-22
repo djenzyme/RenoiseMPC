@@ -1,0 +1,207 @@
+Outer window is 0x800001, inner window is 0x800002
+
+KeymapNotify event, serial 24, synthetic NO, window 0x0,
+    keys:  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   
+           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   
+
+KeymapNotify event, serial 24, synthetic NO, window 0x0,
+    keys:  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   
+           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   
+
+KeyPress event, serial 25, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 365536, (250,10), root:(640,329),
+    state 0x0, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XmbLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 365586, (250,10), root:(640,329),
+    state 0x1, keycode 11 (keysym 0x22, quotedbl), same_screen YES,
+    XLookupString gives 1 bytes: (22) """
+    XmbLookupString gives 1 bytes: (22) """
+    XFilterEvent returns: False
+
+KeyRelease event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 365636, (250,10), root:(640,329),
+    state 0x1, keycode 11 (keysym 0x22, quotedbl), same_screen YES,
+    XLookupString gives 1 bytes: (22) """
+    XFilterEvent returns: False
+
+KeyRelease event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 365686, (250,10), root:(640,329),
+    state 0x1, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 366338, (250,10), root:(640,329),
+    state 0x0, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XmbLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 366388, (250,10), root:(640,329),
+    state 0x1, keycode 48 (keysym 0x40, at), same_screen YES,
+    XLookupString gives 1 bytes: (40) "@"
+    XmbLookupString gives 1 bytes: (40) "@"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 366438, (250,10), root:(640,329),
+    state 0x1, keycode 48 (keysym 0x40, at), same_screen YES,
+    XLookupString gives 1 bytes: (40) "@"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 366488, (250,10), root:(640,329),
+    state 0x1, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 367140, (250,10), root:(640,329),
+    state 0x0, keycode 51 (keysym 0x23, numbersign), same_screen YES,
+    XLookupString gives 1 bytes: (23) "#"
+    XmbLookupString gives 1 bytes: (23) "#"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 367190, (250,10), root:(640,329),
+    state 0x0, keycode 51 (keysym 0x23, numbersign), same_screen YES,
+    XLookupString gives 1 bytes: (23) "#"
+    XFilterEvent returns: False
+
+KeyPress event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 367892, (250,10), root:(640,329),
+    state 0x0, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XmbLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 367942, (250,10), root:(640,329),
+    state 0x1, keycode 12 (keysym 0xa3, sterling), same_screen YES,
+    XLookupString gives 2 bytes: (c2 a3) "£"
+    XmbLookupString gives 2 bytes: (c2 a3) "£"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 367992, (250,10), root:(640,329),
+    state 0x1, keycode 12 (keysym 0xa3, sterling), same_screen YES,
+    XLookupString gives 2 bytes: (c2 a3) "£"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 368042, (250,10), root:(640,329),
+    state 0x1, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 368694, (250,10), root:(640,329),
+    state 0x0, keycode 38 (keysym 0x61, a), same_screen YES,
+    XLookupString gives 1 bytes: (61) "a"
+    XmbLookupString gives 1 bytes: (61) "a"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 368744, (250,10), root:(640,329),
+    state 0x0, keycode 38 (keysym 0x61, a), same_screen YES,
+    XLookupString gives 1 bytes: (61) "a"
+    XFilterEvent returns: False
+
+MappingNotify event, serial 28, synthetic NO, window 0x0,
+    request MappingKeyboard, first_keycode 8, count 248
+
+KeyPress event, serial 28, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 371271, (250,10), root:(640,329),
+    state 0x0, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XmbLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 371311, (250,10), root:(640,329),
+    state 0x1, keycode 11 (keysym 0x40, at), same_screen YES,
+    XLookupString gives 1 bytes: (40) "@"
+    XmbLookupString gives 1 bytes: (40) "@"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 371406, (250,10), root:(640,329),
+    state 0x1, keycode 11 (keysym 0x40, at), same_screen YES,
+    XLookupString gives 1 bytes: (40) "@"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 371486, (250,10), root:(640,329),
+    state 0x1, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 373116, (250,10), root:(640,329),
+    state 0x0, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XmbLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 373156, (250,10), root:(640,329),
+    state 0x1, keycode 48 (keysym 0x22, quotedbl), same_screen YES,
+    XLookupString gives 1 bytes: (22) """
+    XmbLookupString gives 1 bytes: (22) """
+    XFilterEvent returns: False
+
+KeyRelease event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 373251, (250,10), root:(640,329),
+    state 0x1, keycode 48 (keysym 0x22, quotedbl), same_screen YES,
+    XLookupString gives 1 bytes: (22) """
+    XFilterEvent returns: False
+
+KeyRelease event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 373331, (250,10), root:(640,329),
+    state 0x1, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 374910, (250,10), root:(640,329),
+    state 0x0, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XmbLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 374950, (250,10), root:(640,329),
+    state 0x1, keycode 12 (keysym 0x23, numbersign), same_screen YES,
+    XLookupString gives 1 bytes: (23) "#"
+    XmbLookupString gives 1 bytes: (23) "#"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 375046, (250,10), root:(640,329),
+    state 0x1, keycode 12 (keysym 0x23, numbersign), same_screen YES,
+    XLookupString gives 1 bytes: (23) "#"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 375126, (250,10), root:(640,329),
+    state 0x1, keycode 50 (keysym 0xffe1, Shift_L), same_screen YES,
+    XLookupString gives 0 bytes: 
+    XFilterEvent returns: False
+
+KeyPress event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 375832, (250,10), root:(640,329),
+    state 0x0, keycode 38 (keysym 0x61, a), same_screen YES,
+    XLookupString gives 1 bytes: (61) "a"
+    XmbLookupString gives 1 bytes: (61) "a"
+    XFilterEvent returns: False
+
+KeyRelease event, serial 29, synthetic NO, window 0x800001,
+    root 0x24a, subw 0x0, time 375968, (250,10), root:(640,329),
+    state 0x0, keycode 38 (keysym 0x61, a), same_screen YES,
+    XLookupString gives 1 bytes: (61) "a"
+    XFilterEvent returns: False

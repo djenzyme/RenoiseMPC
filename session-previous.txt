@@ -1,0 +1,5 @@
+session Tue Dec 22 22:31:51 UTC 2026 1.0
+/dev/loop0 /Drive exfat rw,nosuid,nodev,noexec,relatime,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro 0 0
+/dev/loop0      3.0G  281M  2.8G  10% /Drive
+drive: read/write OK
+weston: seat=noop renderer=gl

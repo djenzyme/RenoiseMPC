@@ -1,0 +1,70 @@
+session Tue Dec 22 22:32:26 UTC 2026 1.0
+/dev/loop0 /Drive exfat rw,nosuid,nodev,noexec,relatime,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro 0 0
+/dev/loop0      3.0G  426M  2.6G  14% /Drive
+drive: read/write OK
+weston: seat=noop renderer=gl
+Renoise version 3.5.5, settings: /Drive/Launchers/Renoise/user/config/Renoise/V3.5.5/Config.xml
+cores: 0:1024 1:1024 2:1024 3:1024 isolated: none, Renoise on: 0,1,2,3 (not pinned)
+governors: , rt limit: 950000
+           CPU0       CPU1       CPU2       CPU3       
+Renoise pid 10850
+ALSA lib seq_hw.c:528:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+controls: no ALSA sequencer
+touch /dev/input/event2: 2047 x 2047, rotate-90
+window 400001, 556 x 208, kept in memory
+test: dismissed a message
+window 4000a1, 1491 x 1056, kept in memory
+test: load while playing
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  10740 root      20   0  986164 127100  77452 S  27.3   0.8   0:03.22 weston
+  10850 root      20   0 1430872 599272 142508 S  18.2   3.7   0:04.05 renoise
+   1388 root      20   0  453812  34928  11704 S   9.1   0.2   0:00.70 python3
+finger 0 at 75,14
+finger 0 at 142,496
+controls: Preferences is open, button ignored
+_NET_CLIENT_LIST_STACKING(WINDOW): window id # 0x4000a1, 0x4000b9
+WM_NAME(STRING) = "Preferences"
+_NET_FRAME_EXTENTS(CARDINAL) = 1, 1, 38, 1
+_NET_WM_WINDOW_TYPE(ATOM) = _NET_WM_WINDOW_TYPE_DIALOG
+test: close button at 931 32
+finger 0 at 931,32
+finger 0 at 75,14
+finger 0 at 640,330
+finger 0 at 270,14
+finger 0 at 290,203
+finger 0 at 640,400
+finger 0 at 95,698
+finger 0 at 218,508
+finger 0 at 95,698
+finger 0 at 1041,635
+finger 0 at 95,698
+finger 0 at 302,508
+finger 0 at 200,635
+_NET_CLIENT_LIST_STACKING(WINDOW): window id # 0x4000a1, 0x4000c6
+WM_NAME(STRING) = "Song Comments"
+_NET_FRAME_EXTENTS(CARDINAL) = 1, 1, 38, 1
+_NET_WM_WINDOW_TYPE(ATOM) = _NET_WM_WINDOW_TYPE_DIALOG
+test: close button at 964 215
+finger 0 at 964,215
+finger 2 at 1080,400
+finger 0 at 40,14
+finger 0 at 640,330
+finger 2 at 680,600
+finger 0 at 95,698
+finger 0 at 218,508
+finger 0 at 95,698
+finger 0 at 1041,635
+finger 0 at 95,698
+finger 0 at 302,508
+finger 0 at 200,635
+finger 0 at 170,580
+asking Renoise to quit
+_NET_CLIENT_LIST(WINDOW): window id # 0x4000a1, 0x4000cf
+test: No button at 640 477
+finger 0 at 640,477
+Renoise exited with status 0
+X connection to :5 broken (explicit kill or server shutdown).
+/dev/shm/hook.sh: line 3: /usr/bin/pkill: cannot execute: required file not found
+/dev/shm/hook.sh: line 3: /usr/bin/sleep: cannot execute: required file not found
+/dev/shm/hook.sh: line 47: kill: (10859) - No such process
+/dev/shm/hook.sh: line 47: /dev/null: No such file or directory
