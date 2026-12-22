@@ -1,0 +1,21 @@
+name: Probe interface sizes
+on:
+  push:
+    branches: [probe]
+jobs:
+  probe:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo timeout 480 bash ci/probe.sh "$RUNNER_TEMP/results" > "$RUNNER_TEMP/log.txt" 2>&1 || true
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo chown -R "$USER" "$RUNNER_TEMP/results"; cp "$RUNNER_TEMP/log.txt" "$RUNNER_TEMP/results/"; cd "$RUNNER_TEMP/results"; echo "$GITHUB_SHA" > commit.txt
+          git init -q -b ci-results && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Probe $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" ci-results
