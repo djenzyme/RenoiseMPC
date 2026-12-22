@@ -37,6 +37,8 @@ cat > /tmp/weston.ini <<-EOF
 	shell=kiosk-shell.so
 	idle-time=0
 	require-input=false
+	[keyboard]
+	keymap_layout=${MPC_KEYBOARD:-gb}
 	[shell]
 	locking=false
 	[output]
@@ -89,6 +91,9 @@ XPID=$!
 for i in $(seq 100); do [ -S /tmp/.X11-unix/X5 ] && break; kill -0 $XPID 2>/dev/null || break; sleep 0.1; done
 [ -S /tmp/.X11-unix/X5 ] || { echo "X11 desktop did not start"; kill $WPID; exit 1; }
 export DISPLAY=:5
+# the same layout for simulated keys (on-screen keyboard, MPC buttons)
+setxkbmap -layout "${MPC_KEYBOARD:-gb}" || setxkbmap -layout us
+setxkbmap -query | grep layout
 openbox --sm-disable --config-file /opt/mpc/openbox.xml >> "$WL" 2>&1 &
 OPID=$!
 aplay -l 2>/dev/null | grep '^card'

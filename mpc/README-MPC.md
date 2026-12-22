@@ -36,6 +36,8 @@ or press MAIN. 125 just fits. The scopes at the top are hidden; step button 9 sh
 Sound: if it crackles (large songs), set SOUND_BUFFER=512 or 1024 in run.sh.
 Songs: folder Renoise on the card.
 MIDI keyboards plugged into the MPC play the selected instrument.
+A USB computer keyboard works, with all of Renoise's shortcuts. KEYBOARD at the top of run.sh sets its layout:
+gb (UK, standard), us, or another two-letter code.
 
 Problems: LOGS=1 at the top of run.sh writes logs to Launchers/Renoise/logs.
 

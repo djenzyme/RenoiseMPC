@@ -18,6 +18,7 @@ SCALE=175           # size of everything in Renoise, in percent: 100, 125, 150 o
 SOUND_BUFFER=256    # 256, 512 or 1024 (two of these are used): higher = safer sound, slower response
 AUDIO_THREADS=3     # how many threads Renoise mixes with
 REALTIME=0          # 1 = real-time priority for Renoise's sound threads (not recommended)
+KEYBOARD=gb         # layout of a USB keyboard: gb (UK), us, or another two-letter code such as de or fr
 ROTATION=rotate-90  # if the picture is upside down, use rotate-270
 RENDERER=auto       # auto, gl (graphics chip) or software (slow, for troubleshooting)
 LONG_PRESS_MS=600   # hold a finger still this long for a right click (0 = off)
@@ -112,6 +113,7 @@ mount -o bind /proc "$R/proc" && mount -o bind /sys "$R/sys" && mount -o bind /d
 # where this folder is, as seen from inside
 export MPC_APP_DIR="/Drive/Launchers/$(basename "$D")"
 export MPC_SCALE="$SCALE" MPC_SOUND_BUFFER="$SOUND_BUFFER" MPC_AUDIO_THREADS="$AUDIO_THREADS" MPC_REALTIME="$REALTIME"
+export MPC_KEYBOARD="$KEYBOARD"
 export MPC_ROTATION="$ROTATION" MPC_RENDERER="$RENDERER" MPC_LOGS="$LOGS"
 export MPC_LONG_PRESS_MS="$LONG_PRESS_MS"
 export MPC_PAD_BASE="$PAD_BASE"

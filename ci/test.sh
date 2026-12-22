@@ -60,6 +60,11 @@ while read -r name x y more; do
 	frozen) shot "$i-frozen-0-left"; kill -STOP $1   # slide while Renoise cannot draw
 		pkill -USR2 -x mpc-touch; sleep 1; shot "$i-frozen-1-slid"; kill -CONT $1; sleep 3; shot "$i-frozen-2-after"
 		pkill -USR2 -x mpc-touch; sleep 1;;
+	layout) xev -event keyboard -geometry 500x200+300+100 > "$MPC_APP_DIR/logs/keys.txt" 2>&1 & XE=$!; sleep 2   # what reaches a program
+		for t in "k 3 1" "k 40 1" "k 43 0" "k 4 1" "k 30 0"; do echo "$t" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap; while [ -e /dev/shm/tap ]; do sleep 0.1; done; sleep 0.5; done
+		pkill -USR1 -x mpc-touch; sleep 1   # on-screen: Shift 2, Shift ', Shift 3, a
+		for t in "95 698" "217 508" "95 698" "1041 635" "95 698" "302 508" "200 635"; do echo "$t" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap; while [ -e /dev/shm/tap ]; do sleep 0.1; done; sleep 0.7; done
+		shot "$i-layout"; pkill -USR1 -x mpc-touch; kill $XE; sleep 1;;
 	main) pkill -USR2 -x mpc-touch; sleep 1; shot "$i-$name";;
 	keyboard) pkill -USR1 -x mpc-touch; sleep 1; shot "$i-$name";;
 	*) if [ ! -e /dev/shm/notouch ]; then
@@ -98,6 +103,9 @@ check "what Renoise made was played (two blocks may miss at start and end)" 'awk
 check "sound never late, until the overload test" 'sed "/test: overload from here/,\$d" "$RES/renoise.txt" | grep -a "Renoise late" | tail -1 | grep -q "late 0 times, device ran dry 0 times"'
 check "sound device never ran dry, not even then" 'grep -aq "mpc-pcm: closing.*device ran dry 0 times" "$RES/renoise.txt"'
 check "sliding needs no drawing by Renoise" '[ "$(compare -metric AE "$RES"/*-frozen-1-slid.png "$RES"/*-frozen-2-after.png null: 2>&1 | grep -oE "^[0-9]+")" -lt 3000 ] && [ "$(compare -metric AE "$RES"/*-frozen-0-left.png "$RES"/*-frozen-2-after.png null: 2>&1 | grep -oE "^[0-9]+")" -gt 30000 ]'
+typed=$(grep -A6 "^KeyPress" "$RES/keys.txt" | grep -oE "XLookupString gives [1-9] bytes: \([0-9a-f ]+\)" | grep -oE "\([0-9a-f ]+" | tr -d "( " | tr "\n" " ")
+echo "typed: $typed" | tee -a "$RES/result.txt"
+check "UK layout: USB keyboard and on-screen keyboard" '[ "$typed" = "22 40 23 c2a3 61 40 22 23 61 " ]'
 check "our settings accepted" 'grep -q "<OscServerEnabled>true" "$C" && grep -q "<WarpCursorOnDrag>false" "$C" && grep -q SkinColors "$C"'
 check "quits when asked" 'grep -q "Renoise exited with status 0" "$RES/session.txt" && ! grep -q "still open" "$RES/session.txt"'
 check "nothing left mounted" '! grep -q /tmp/renoise-mpc /proc/mounts'

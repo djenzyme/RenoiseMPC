@@ -32,5 +32,6 @@ slide-up 3 500 600 500 300
 @10 0x28 60
 @1 0x53 100
 @1 0x51 100
+layout
 keyboard
 key-q 170 580

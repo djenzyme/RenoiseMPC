@@ -12,12 +12,26 @@ for a, m in ((X, 2047), (Y, 2047), (MX, 2047), (MY, 2047), (SLOT, 9), (TID, 6553
 fcntl.ioctl(fd, 0x405C5503, struct.pack("<HHHH80sI", 0x18, 1, 1, 1, b"Fake ILI210x Touchscreen", 0))
 fcntl.ioctl(fd, 0x5501)
 ev = lambda t, c, v: os.write(fd, struct.pack("<qqHHi", 0, 0, t, c, v))
+kb = os.open("/dev/uinput", os.O_WRONLY)
+fcntl.ioctl(kb, 0x40045564, EV_KEY)
+for c in range(1, 120): fcntl.ioctl(kb, 0x40045565, c)
+fcntl.ioctl(kb, 0x405C5503, struct.pack("<HHHH80sI", 3, 2, 2, 1, b"Fake USB Keyboard", 0))
+fcntl.ioctl(kb, 0x5501)
+def press(c, down):
+    os.write(kb, struct.pack("<qqHHi", 0, 0, EV_KEY, c, down) + struct.pack("<qqHHi", 0, 0, 0, 0, 0)); time.sleep(0.05)
 n = 1
 print("ready", flush=True)
 while True:
     if not os.path.exists("/dev/shm/tap"):
         time.sleep(0.05); continue
-    a = list(map(int, open("/dev/shm/tap").read().split()))
+    a = open("/dev/shm/tap").read().split()
+    if a[0] == "k":   # "k <key code> <1 = with Shift>"
+        print("key", a[1:], flush=True)
+        if a[2] == "1": press(42, 1)
+        press(int(a[1]), 1); press(int(a[1]), 0)
+        if a[2] == "1": press(42, 0)
+        os.remove("/dev/shm/tap"); continue
+    a = list(map(int, a))
     panel = lambda x, y: (int(y / 800 * 2048), int((1 - x / 1280) * 2048))
     if len(a) == 5:   # "3 x1 y1 x2 y2": three fingers slide from x1,y1 to x2,y2
         print("slide", a[1:], flush=True)

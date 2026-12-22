@@ -23,6 +23,7 @@
  */
 #define _GNU_SOURCE
 #include <X11/Xlib.h>
+#include <X11/XKBlib.h>
 #include <X11/Xatom.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
@@ -156,7 +157,7 @@ static Window kb;
 static cairo_surface_t *surf;
 static int kbShown, kbY = H - KH, caps, shiftOn, ctrlOn, altOn, fnOn;
 static Key *pressed;
-static KeySym heldSym;
+static KeyCode heldCode;
 static void typeUp(void);
 static long long repeatAt;
 
@@ -221,23 +222,37 @@ static void showKeyboard(int on, int top) {
 	}
 }
 
+/* the key that gives a character in the current layout, and whether it needs Shift */
+static KeyCode findKey(KeySym s, int *shift) {
+	int lo, hi;
+	XDisplayKeycodes(dpy, &lo, &hi);
+	for (int level = 0; level < 2; level++)
+		for (int c = lo; c <= hi; c++)
+			if (XkbKeycodeToKeysym(dpy, c, 0, level) == s) { *shift = level; return c; }
+	return 0;
+}
 static void typeDown(Key *k) {
 	const unsigned char ch = k->label[0];
 	KeySym s = k->sym ? k->sym : ch;   /* ASCII = keysym */
+	int sh = shiftOn, level = 0;
 	if (fnOn && k >= &rows[0][1] && k <= &rows[0][12]) s = XK_F1 + (k - &rows[0][1]);
-	int sh = k->sym || (s != ch) ? shiftOn : useShift(k);
+	else if (!k->sym && isLetter(k)) sh = useShift(k);
+	else if (!k->sym && shiftOn && k->shifted && !ctrlOn && !altOn) {   /* the character shown on the key */
+		if (findKey((unsigned char)k->shifted[0], &level)) { s = (unsigned char)k->shifted[0]; sh = level; }
+	}
+	else if (!k->sym && !shiftOn && findKey(s, &level)) sh = level;
+	KeyCode c = findKey(s, &level);
+	if (!c) c = XKeysymToKeycode(dpy, s);
 	if (ctrlOn) key(XK_Control_L, 1);
 	if (altOn) key(XK_Alt_L, 1);
 	if (sh) key(XK_Shift_L, 1);
-	KeyCode c = XKeysymToKeycode(dpy, s);
 	if (c) XTestFakeKeyEvent(dpy, c, 1, ctrlOn || altOn || sh ? 40 : 0);
-	heldSym = s;
+	heldCode = c;
 }
 static void typeUp(void) {
-	if (!heldSym) return;
-	KeyCode c = XKeysymToKeycode(dpy, heldSym);
-	if (c) XTestFakeKeyEvent(dpy, c, 0, 15);
-	heldSym = 0;
+	if (!heldCode) return;
+	XTestFakeKeyEvent(dpy, heldCode, 0, 15);
+	heldCode = 0;
 	/* later than the key: Renoise looks at these only when it gets round to the key */
 	XTestFakeKeyEvent(dpy, XKeysymToKeycode(dpy, XK_Shift_L), 0, 80);
 	key(XK_Alt_L, 0); key(XK_Control_L, 0);
@@ -370,7 +385,7 @@ static void step(int began) {
 static void onTime(void) {
 	long long t = now();
 	if (state == PENDING && longMs > 0 && t - downAt >= longMs) { click(3); state = DONE; }
-	if (state == KEYS && pressed && repeats(pressed) && t >= repeatAt) { key(heldSym, 0); key(heldSym, 1); repeatAt = t + 60; }
+	if (state == KEYS && pressed && repeats(pressed) && t >= repeatAt) { XTestFakeKeyEvent(dpy, heldCode, 0, 0); XTestFakeKeyEvent(dpy, heldCode, 1, 0); repeatAt = t + 60; }
 	if (threeSince >= 0) {
 		if (!threeSent && t - threeSince >= 2000) { askQuit(); threeSent = 1; }
 		if (threeSent && t - threeSince >= 7000) { printf("force-quit\n"); kill(app, SIGKILL); threeSince = -1; }
