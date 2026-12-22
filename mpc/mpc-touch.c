@@ -108,6 +108,7 @@ static cairo_surface_t *surf;
 static int kbShown, kbY = H - KH, caps, shiftOn, ctrlOn, altOn, fnOn;
 static Key *pressed;
 static KeySym heldSym;
+static void typeUp(void);
 static long long repeatAt;
 
 static void keyRect(int r, int k, double *x, double *w) {
