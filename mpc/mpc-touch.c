@@ -213,7 +213,7 @@ static void typeDown(Key *k) {
 	if (altOn) key(XK_Alt_L, 1);
 	if (sh) key(XK_Shift_L, 1);
 	KeyCode c = XKeysymToKeycode(dpy, s);
-	if (c) XTestFakeKeyEvent(dpy, c, 1, ctrlOn || altOn || sh ? 10 : 0);
+	if (c) XTestFakeKeyEvent(dpy, c, 1, ctrlOn || altOn || sh ? 40 : 0);
 	heldSym = s;
 }
 static void typeUp(void) {
@@ -221,7 +221,9 @@ static void typeUp(void) {
 	KeyCode c = XKeysymToKeycode(dpy, heldSym);
 	if (c) XTestFakeKeyEvent(dpy, c, 0, 15);
 	heldSym = 0;
-	key(XK_Shift_L, 0); key(XK_Alt_L, 0); key(XK_Control_L, 0);
+	/* later than the key: Renoise looks at these only when it gets round to the key */
+	XTestFakeKeyEvent(dpy, XKeysymToKeycode(dpy, XK_Shift_L), 0, 80);
+	key(XK_Alt_L, 0); key(XK_Control_L, 0);
 }
 static int repeats(const Key *k) {
 	return k->sym == XK_Up || k->sym == XK_Down || k->sym == XK_Left || k->sym == XK_Right || k->sym == XK_BackSpace || k->sym == XK_Delete;

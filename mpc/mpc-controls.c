@@ -107,7 +107,7 @@ static void note(int on, int key, int velocity) {   /* as from a MIDI keyboard: 
 static void key(KeySym s, int mods) {   /* mods: 1 Shift, 2 Ctrl, 4 Alt */
 	static const KeySym m[3] = { XK_Shift_L, XK_Control_L, XK_Alt_L };
 	if (!dpy) return;
-	const int wait = mods ? 10 : 2;   /* ms; Renoise misses a Shift, Ctrl or Alt that comes at the same moment */
+	const int wait = mods ? 80 : 2;   /* ms; Renoise must still see Shift, Ctrl or Alt held when it gets to the key */
 	for (int i = 0; i < 3; i++) if (mods >> i & 1) XTestFakeKeyEvent(dpy, XKeysymToKeycode(dpy, m[i]), 1, 0);
 	KeyCode c = XKeysymToKeycode(dpy, s);
 	XTestFakeKeyEvent(dpy, c, 1, wait); XTestFakeKeyEvent(dpy, c, 0, wait);
@@ -116,6 +116,7 @@ static void key(KeySym s, int mods) {   /* mods: 1 Shift, 2 Ctrl, 4 Alt */
 }
 
 static void padsOff(void);
+#define V "renoise.app().window"
 #define T "renoise.song().transport"
 static void buttonDown(int n) {
 	switch (n) {
@@ -129,16 +130,19 @@ static void buttonDown(int n) {
 	case 0x29: key(XK_o, 2); break;
 	case 0x44: key(XK_Left, 0); break;
 	case 0x45: key(XK_Right, 0); break;
-	case 0x47: key(XK_Tab, 1); break;
-	case 0x48: key(XK_Tab, 0); break;
+	case 0x47: lua("renoise.song():select_previous_track()"); break;
+	case 0x48: lua("renoise.song():select_next_track()"); break;
 	case 0x37: padsOff(); lua(T ".octave=math.max(0," T ".octave-1)"); break;
 	case 0x36: padsOff(); lua(T ".octave=math.min(8," T ".octave+1)"); break;
-	case 0x64: key(XK_o, 4); break;
-	case 0x65: key(XK_l, 4); break;
-	case 0x66: key(XK_b, 4); break;
-	case 0x67: key(XK_b, 5); break;
-	case 0x68: key(XK_m, 4); break;
-	case 0x69: key(XK_i, 4); break;
+	/* Not as Renoise's shortcuts (Alt + O ...): it looks at Alt only when it gets round to the key, and when it is
+	   busy drawing Alt is up again by then. The letters alone are piano keys: notes instead of panels (v0.3). */
+	case 0x64: lua(V ".upper_frame_is_visible=not " V ".upper_frame_is_visible"); break;
+	case 0x65: lua(V ".lower_frame_is_visible=not " V ".lower_frame_is_visible"); break;
+	case 0x66: lua("local w=" V " local on=not (w.disk_browser_is_visible or w.instrument_box_is_visible) "
+		"w.disk_browser_is_visible=on w.instrument_box_is_visible=on"); break;
+	case 0x67: lua(V ".disk_browser_is_visible=not " V ".disk_browser_is_visible"); break;
+	case 0x68: lua(V ".pattern_matrix_is_visible=not " V ".pattern_matrix_is_visible"); break;
+	case 0x69: lua(V ".active_middle_frame=renoise.ApplicationWindow.MIDDLE_FRAME_INSTRUMENT_SAMPLE_EDITOR"); break;
 	case 0x6A: lua("renoise.app().window.active_middle_frame=renoise.ApplicationWindow.MIDDLE_FRAME_PATTERN_EDITOR"); break;
 	case 0x34: if (touch > 0) kill(touch, SIGUSR2); break;
 	case 0x6B: case 0x72: case 0x7F: if (touch > 0) kill(touch, SIGUSR1); break;

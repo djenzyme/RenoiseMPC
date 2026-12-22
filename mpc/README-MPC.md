@@ -15,8 +15,8 @@ Touch
   two fingers         scroll                      two-finger tap    on-screen keyboard
   three fingers       slide: move the view; hold still 2 s: quit
 
-  Info windows: drag them by the title bar, close them with the X. While Preferences is open, PLAY, STOP, REC,
-  LOOP, UNDO, - and + do nothing (Renoise can crash otherwise); holding STOP still quits.
+  Info windows: drag them by the title bar, close them with the X. While Preferences is open, most
+  MPC buttons do nothing (Renoise can crash otherwise); holding STOP still quits.
 
 MPC controls
   pads                notes, with velocity        - / +             octave down / up (pads too)
@@ -31,7 +31,7 @@ MPC controls
                       14 instrument editor, 15 pattern editor, 16 on-screen keyboard
   Hold STOP 5 s longer to force-quit without saving.
 
-Size: SCALE at the top of run.sh. At 150 (standard) Renoise is wider than the screen: slide with three fingers
+Size: SCALE at the top of run.sh. At 175 (standard) Renoise is larger than the screen: slide with three fingers
 or press MAIN. 125 just fits. The scopes at the top are hidden; step button 9 shows them.
 Sound: if it crackles, set SOUND_BUFFER=1024 in run.sh; for a faster response from the pads try 256.
 Songs: folder Renoise on the card.

@@ -13,8 +13,8 @@
 # Songs: <drive>/Renoise/ (inside Renoise the drive is called /Drive).
 
 # ---- settings -----------------------------------------------------------------------------------
-SCALE=150           # size of everything in Renoise, in percent: 100, 125 or 150. 125 just fits the screen;
-                    # at 150 slide the view with three fingers, or press MAIN to jump left / right
+SCALE=175           # size of everything in Renoise, in percent: 100, 125, 150 or 175. 125 just fits the
+                    # screen; larger: slide the view with three fingers, or press MAIN to jump left / right
 SOUND_BUFFER=512    # 256, 512 or 1024 (two of these are used): higher = safer sound, slower response
 AUDIO_THREADS=3     # how many threads Renoise mixes with
 REALTIME=0          # 1 = real-time priority for Renoise's sound threads (not recommended)

@@ -44,13 +44,17 @@ song=$(ls /opt/renoise/*/Resources/Library/Songs/*Daed* | head -1)
 /opt/mpc/mpc-controls --send 1 0x53 100; sleep 8; shot 00-song-playing; echo "test: load while playing"; top -b -n 1 | sed -n '7,10p'
 /opt/mpc/mpc-controls --send 1 0x51 100; sleep 1; /opt/mpc/mpc-controls --lua "renoise.app():new_song()"; sleep 3
 while read -r name x y more; do
-	i=$(printf %02d $n); n=$((n + 1))
+	nr=$(printf %02d $n); i=$nr; n=$((n + 1))
 	case $name in
 	@*) /opt/mpc/mpc-controls --send "${name#@}" "$x" "$y"; sleep 1; shot "$i-ch${name#@}-$x";;
 	closetop) xprop -root _NET_CLIENT_LIST_STACKING | cut -c1-200   # the close button of the front window
 		w=$(xprop -root _NET_CLIENT_LIST_STACKING | grep -oE '0x[0-9a-f]+' | tail -1); xprop -id $w WM_NAME _NET_FRAME_EXTENTS _NET_WM_WINDOW_TYPE
 		read -r cx cy < <(xwininfo -id $w | awk '/Absolute upper-left X/{x=$4} /Absolute upper-left Y/{y=$4} /Width/{w=$2} END{print x+w-22, y-18}')
 		echo "test: close button at $cx $cy"; echo "$cx $cy" > /dev/shm/tap; sleep 2; shot "$i-$name-$x";;
+	busy) for i in $(seq 12); do timeout 25 sh -c "while :; do :; done" & done   # panel buttons while Renoise gets little time
+		/opt/mpc/mpc-controls --send 1 0x49 100; sleep 1   # edit mode: any note would show
+		for b in 0x64 0x65 0x66 0x67 0x68 0x69 0x6A 0x64 0x65 0x66 0x67 0x68 0x48 0x47 0x66 0x66; do /opt/mpc/mpc-controls --send 1 $b 100; sleep 0.4; done
+		sleep 14; shot "$nr-busy"; /opt/mpc/mpc-controls --send 1 0x49 100;;
 	main) pkill -USR2 -x mpc-touch; sleep 1; shot "$i-$name";;
 	keyboard) pkill -USR1 -x mpc-touch; sleep 1; shot "$i-$name";;
 	*) if [ ! -e /dev/shm/notouch ]; then
@@ -75,6 +79,7 @@ if [ ! -e /dev/shm/notouch ]; then
 fi
 
 echo "== with the demo"
+sed -i "s/^SCALE=[0-9]*/SCALE=150/" "$APPDIR/run.sh"   # the taps below are for this size
 cp /tmp/$DEMO "$APPDIR/"; : > /tmp/stub/calls; launch
 cp "$APPDIR"/logs/*.txt "$RES/"
 for f in "$CARD"/*.png; do [ -f "$f" ] && convert "$f" -rotate 90 "$RES/$(basename "$f")"; done

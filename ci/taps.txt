@@ -4,6 +4,19 @@ preferences 142 496
 closetop prefs
 edit-menu 75 14
 close-menu 640 330
+@1 0x64 100
+@1 0x64 100
+@1 0x65 100
+@1 0x65 100
+@1 0x66 100
+@1 0x66 100
+@1 0x67 100
+@1 0x67 100
+@1 0x68 100
+@1 0x68 100
+@1 0x69 100
+@1 0x6A 100
+busy
 slide-left 3 900 400 500 400
 menu-after-slide 40 14
 close-menu 640 330
