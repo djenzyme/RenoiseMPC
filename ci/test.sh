@@ -15,7 +15,7 @@ if grep -q exfat /proc/filesystems; then mkfs.exfat $IMG > /dev/null; else mkfs.
 mount -o loop,noexec,nosuid,nodev $IMG "$CARD"; cp -r "$OUT/Launchers" "$CARD/"
 # the same system plus a pretend sound card
 docker build --progress=plain -t renoise-mpc-test "$HERE/fake-sound" && c=$(docker create renoise-mpc-test /bin/true) \
-	&& docker export "$c" | gzip -1 > "$CARD/Launchers/Renoise/system.tar.gz"
+	&& docker export "$c" | gzip -1 > "$CARD/Launchers/Renoise/system.tar.gz" || { echo "FAIL test image" | tee -a "$RES/result.txt"; exit 1; }
 APPDIR="$CARD/Launchers/Renoise"
 mkdir -p /tmp/stub; printf '#!/bin/sh\necho "$@" >> /tmp/stub/calls\n' > /tmp/stub/systemctl; chmod +x /tmp/stub/systemctl
 mount -o remount,exec /dev/shm
