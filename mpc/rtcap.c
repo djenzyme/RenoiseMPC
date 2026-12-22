@@ -83,10 +83,30 @@ static void soundThread(void) {   /* called by the thread that feeds the sound d
 	done = 1;
 	if (!realtime()) setpriority(PRIO_PROCESS, syscall(SYS_gettid), -16);
 }
+static struct { unsigned long long offered, taken; unsigned calls, refused; double start, end; } wrote;
 snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t *pcm, const void *b, snd_pcm_uframes_t n) {
 	NEXT(snd_pcm_writei);
 	soundThread();
-	return next(pcm, b, n);
+	snd_pcm_sframes_t r = next(pcm, b, n);
+	if (!strcmp(snd_pcm_name(pcm), "mpc_out")) {
+		static struct timespec t;
+		clock_gettime(CLOCK_MONOTONIC, &t);
+		if (!wrote.start) wrote.start = t.tv_sec + t.tv_nsec / 1e9;
+		wrote.end = t.tv_sec + t.tv_nsec / 1e9;
+		wrote.calls++; wrote.offered += n;
+		if (r > 0) wrote.taken += r;
+		if (r < 0) wrote.refused++;
+	}
+	return r;
+}
+int snd_pcm_close(snd_pcm_t *pcm) {
+	NEXT(snd_pcm_close);
+	if (wrote.calls && !strcmp(snd_pcm_name(pcm), "mpc_out")) {
+		fprintf(stderr, "rtcap: Renoise offered %llu frames in %u writes, %llu taken, %u refused, %.0f per second\n", wrote.offered,
+			wrote.calls, wrote.taken, wrote.refused, wrote.taken / (wrote.end - wrote.start + 1e-9));
+		memset(&wrote, 0, sizeof wrote);
+	}
+	return next(pcm);
 }
 
 static int direct(void) { const char *e = getenv("MPC_SOUND_DIRECT"); return e && *e == '1'; }

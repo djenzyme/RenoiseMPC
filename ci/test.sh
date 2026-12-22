@@ -84,6 +84,8 @@ check "MPC software stopped, then restarted" '[ "$(tr "\n" " " < /tmp/stub/calls
 check "drive writable from inside" 'grep -q "drive: read/write OK" "$RES/session.txt"'
 check "Renoise started" 'grep -q "Enter MainLoop" "$RES/renoise.txt"'
 check "sound opened with 2 channels at 44100 Hz" 'grep -q "rtcap: .*2 channels, 44100 Hz.*: ok" "$RES/renoise.txt" && grep -q "mpc-pcm: closing" "$RES/renoise.txt"'
+check "every frame Renoise made was played" 'awk "/Renoise offered/ { n++; if (\$4 != \$9) bad = 1; if (\$(NF-2) < 43500 || \$(NF-2) > 44700) bad = 1 } END { exit !(n && !bad) }" "$RES/renoise.txt"'
+check "sound never late" 'grep -q "mpc-pcm: closing.*late 0 times, device ran dry 0 times" "$RES/renoise.txt"'
 check "our settings accepted" 'grep -q "<OscServerEnabled>true" "$C" && grep -q "<WarpCursorOnDrag>false" "$C" && grep -q SkinColors "$C"'
 check "quits when asked" 'grep -q "Renoise exited with status 0" "$RES/session.txt" && ! grep -q "still open" "$RES/session.txt"'
 check "nothing left mounted" '! grep -q /tmp/renoise-mpc /proc/mounts'
