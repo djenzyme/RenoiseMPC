@@ -1,6 +1,7 @@
 #!/bin/bash
 # probe.sh <results folder>: learn how the Renoise demo behaves (settings file, sizes, sound, OSC).
 set -u
+trap 'kill -9 $(jobs -p) 2>/dev/null' EXIT
 RES="$1"; mkdir -p "$RES"; W=$(mktemp -d); cd "$W"
 apt-get update -qq; apt-get install -y -qq xvfb openbox xdotool imagemagick libxtst6 libxcursor1 libxinerama1 \
 	libmpg123-0t64 libjack-jackd2-0 libasound2t64 alsa-utils x11-utils fonts-dejavu-core "linux-modules-extra-$(uname -r)" > /dev/null 2>&1
@@ -16,7 +17,7 @@ curl -sL https://www.renoise.com/download | grep -oE 'https?://[^"]*(tar\.gz|arm
 cd */ && ls && ldd renoise | grep "not found"
 export HOME=$W/home XDG_CONFIG_HOME=$W/config XDG_DATA_HOME=$W/data DISPLAY=:7
 mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
-Xvfb :7 -screen 0 1280x800x24 & sleep 2; openbox & sleep 1
+Xvfb :7 -screen 0 1280x800x24 > /dev/null 2>&1 & sleep 2; openbox > /dev/null 2>&1 & sleep 1
 shot() { import -window root "$RES/$1.png"; }
 run() { ./renoise > "$RES/$1-stdout.txt" 2>&1 & P=$!; sleep 15; shot "$1-1"; }
 run first

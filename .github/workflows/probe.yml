@@ -4,10 +4,13 @@ on:
   workflow_dispatch:
   push:
     paths: ["ci/probe.sh", ".github/workflows/probe.yml"]
+concurrency:
+  group: probe
+  cancel-in-progress: true
 jobs:
   probe:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
