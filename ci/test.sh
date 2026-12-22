@@ -13,6 +13,7 @@ modprobe exfat; modprobe vkms; modprobe uinput
 IMG=/tmp/card.img; CARD="/media/MPC TEST"; mkdir -p "$CARD"; truncate -s 3G $IMG
 if grep -q exfat /proc/filesystems; then mkfs.exfat $IMG > /dev/null; else mkfs.ext4 -q $IMG; fi
 mount -o loop,noexec,nosuid,nodev $IMG "$CARD"; cp -r "$OUT/Launchers" "$CARD/"
+sed -i "s/^LOGS=0/LOGS=1/" "$CARD/Launchers/Renoise/run.sh"   # the checks read the logs
 # the same system plus a pretend sound card
 docker build --progress=plain -t renoise-mpc-test "$HERE/fake-sound" && c=$(docker create renoise-mpc-test /bin/true) \
 	&& docker export "$c" | gzip -1 > "$CARD/Launchers/Renoise/system.tar.gz" || { echo "FAIL test image" | tee -a "$RES/result.txt"; exit 1; }
@@ -55,6 +56,9 @@ while read -r name x y more; do
 		/opt/mpc/mpc-controls --send 1 0x49 100; sleep 1   # edit mode: any note would show
 		for b in 0x64 0x65 0x66 0x67 0x68 0x69 0x6A 0x64 0x65 0x66 0x67 0x68 0x48 0x47 0x66 0x66; do /opt/mpc/mpc-controls --send 1 $b 100; sleep 0.4; done
 		sleep 14; shot "$nr-busy"; /opt/mpc/mpc-controls --send 1 0x49 100;;
+	frozen) shot "$i-frozen-0-left"; kill -STOP $1   # slide while Renoise cannot draw
+		pkill -USR2 -x mpc-touch; sleep 1; shot "$i-frozen-1-slid"; kill -CONT $1; sleep 3; shot "$i-frozen-2-after"
+		pkill -USR2 -x mpc-touch; sleep 1;;
 	main) pkill -USR2 -x mpc-touch; sleep 1; shot "$i-$name";;
 	keyboard) pkill -USR1 -x mpc-touch; sleep 1; shot "$i-$name";;
 	*) if [ ! -e /dev/shm/notouch ]; then
@@ -91,6 +95,7 @@ check "Renoise started" 'grep -q "Enter MainLoop" "$RES/renoise.txt"'
 check "sound opened with 2 channels at 44100 Hz" 'grep -q "rtcap: .*2 channels, 44100 Hz.*: ok" "$RES/renoise.txt" && grep -q "mpc-pcm: closing" "$RES/renoise.txt"'
 check "what Renoise made was played (two blocks may miss at start and end)" 'awk "/Renoise offered/ { n++; if (\$4 - \$9 > 1024) bad = 1; if (\$(NF-2) < 43500 || \$(NF-2) > 44700) bad = 1 } END { exit !(n && !bad) }" "$RES/renoise.txt"'
 check "sound never late" 'grep -q "mpc-pcm: closing.*late 0 times, device ran dry 0 times" "$RES/renoise.txt"'
+check "sliding needs no drawing by Renoise" '[ "$(compare -metric AE "$RES"/*-frozen-1-slid.png "$RES"/*-frozen-2-after.png null: 2>&1 | grep -oE "^[0-9]+")" -lt 3000 ] && [ "$(compare -metric AE "$RES"/*-frozen-0-left.png "$RES"/*-frozen-2-after.png null: 2>&1 | grep -oE "^[0-9]+")" -gt 30000 ]'
 check "our settings accepted" 'grep -q "<OscServerEnabled>true" "$C" && grep -q "<WarpCursorOnDrag>false" "$C" && grep -q SkinColors "$C"'
 check "quits when asked" 'grep -q "Renoise exited with status 0" "$RES/session.txt" && ! grep -q "still open" "$RES/session.txt"'
 check "nothing left mounted" '! grep -q /tmp/renoise-mpc /proc/mounts'

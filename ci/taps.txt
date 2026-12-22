@@ -17,6 +17,7 @@ close-menu 640 330
 @1 0x69 100
 @1 0x6A 100
 busy
+frozen
 slide-left 3 900 400 500 400
 menu-after-slide 40 14
 close-menu 640 330

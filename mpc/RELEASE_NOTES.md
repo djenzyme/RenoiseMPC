@@ -1,4 +1,4 @@
-Test version. Runs [Renoise](https://www.renoise.com) full screen on the MPC Live III, with touch, an on-screen keyboard, pads and buttons.
+Runs [Renoise](https://www.renoise.com) full screen on the MPC Live III, with touch, an on-screen keyboard, pads and buttons.
 
 **Renoise is not included.** You need your own Linux ARM64 download (`rns_355_linux_arm64.tar.gz` or similar, or the free demo).
 
@@ -8,7 +8,12 @@ Test version. Runs [Renoise](https://www.renoise.com) full screen on the MPC Liv
 
 All controls are in `README.txt`. 
 
-**New in v0.4**
+**New in v0.9** (v1.0 if nothing turns up)
+- Sliding the view no longer leaves leftovers on the screen while a song is loading.
+- Faster pads: sound buffer 256 as standard. `SOUND_BUFFER` in `run.sh` raises it if large songs crackle.
+- No log files as standard (`LOGS=1` in `run.sh` turns them on).
+
+**v0.4**
 - Step buttons 9-15 switch the panels directly. In v0.3 they could play notes instead when Renoise was busy.
 - The same for previous / next track; Ctrl, Alt and Shift combinations are held longer.
 - Standard size 175%.

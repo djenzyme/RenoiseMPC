@@ -26,6 +26,7 @@
 #include <X11/Xatom.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
+#include <X11/extensions/Xcomposite.h>
 #include <X11/extensions/XTest.h>
 #include <cairo/cairo-xlib.h>
 #include <errno.h>
@@ -79,6 +80,22 @@ static int viewStart(void) {   /* finds the window; 0 if it fits the screen */
 	viewW = a.width; viewH = a.height;
 	XTranslateCoordinates(dpy, viewWin, DefaultRootWindow(dpy), 0, 0, &viewX, &viewY, &c);
 	return viewW > W || viewH > H || viewX < 0 || viewY < 0;
+}
+/* Has the X server keep the whole window in memory, also the part outside the screen. Without it Renoise has to redraw
+   what sliding uncovers, and it doesn't while it is loading a song (v0.4: leftovers on the screen). */
+static void keepWhole(void) {
+	static Window kept;
+	static long long next;
+	XWindowAttributes a;
+	if (now() < next) return;
+	next = now() + 2000;
+	Window w = mainWindow(&a);
+	if (!w || w == kept) return;
+	int e1, e2;
+	if (!XCompositeQueryExtension(dpy, &e1, &e2)) { next = now() + 3600000; printf("no XComposite\n"); return; }
+	XCompositeRedirectWindow(dpy, w, CompositeRedirectAutomatic);
+	kept = w;
+	printf("window %lx, %d x %d, kept in memory\n", w, a.width, a.height);
 }
 static void viewTo(double x, double y) {
 	int minX = viewW > W ? W - viewW : 0, minY = viewH > H ? H - viewH : 0;
@@ -434,6 +451,7 @@ int main(int argc, char **argv) {
 			}
 		}
 		onTime();
+		if (state == IDLE) keepWhole();
 		while (XPending(dpy)) {
 			XEvent e;
 			XNextEvent(dpy, &e);

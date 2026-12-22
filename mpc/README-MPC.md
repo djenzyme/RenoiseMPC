@@ -1,5 +1,5 @@
-Renoise on the MPC Live III (test version)
-==========================================
+Renoise on the MPC Live III
+===========================
 
 Renoise is not included. You need your own Linux ARM64 download from https://backstage.renoise.com
 (for example rns_355_linux_arm64.tar.gz; not the x86_64 one). The free demo works too.
@@ -33,11 +33,11 @@ MPC controls
 
 Size: SCALE at the top of run.sh. At 175 (standard) Renoise is larger than the screen: slide with three fingers
 or press MAIN. 125 just fits. The scopes at the top are hidden; step button 9 shows them.
-Sound: if it crackles, set SOUND_BUFFER=1024 in run.sh; for a faster response from the pads try 256.
+Sound: if it crackles (large songs), set SOUND_BUFFER=512 or 1024 in run.sh.
 Songs: folder Renoise on the card.
 MIDI keyboards plugged into the MPC play the selected instrument.
 
-Problems: this test version writes logs to Launchers/Renoise/logs. LOGS=0 at the top of run.sh turns them off.
+Problems: LOGS=1 at the top of run.sh writes logs to Launchers/Renoise/logs.
 
 Renoise's OSC server is switched on (port 8000) for the pads and buttons; other devices on the same network
 could reach it. Not made or supported by Renoise or Akai.

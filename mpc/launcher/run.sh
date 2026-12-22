@@ -15,7 +15,7 @@
 # ---- settings -----------------------------------------------------------------------------------
 SCALE=175           # size of everything in Renoise, in percent: 100, 125, 150 or 175. 125 just fits the
                     # screen; larger: slide the view with three fingers, or press MAIN to jump left / right
-SOUND_BUFFER=512    # 256, 512 or 1024 (two of these are used): higher = safer sound, slower response
+SOUND_BUFFER=256    # 256, 512 or 1024 (two of these are used): higher = safer sound, slower response
 AUDIO_THREADS=3     # how many threads Renoise mixes with
 REALTIME=0          # 1 = real-time priority for Renoise's sound threads (not recommended)
 ROTATION=rotate-90  # if the picture is upside down, use rotate-270
@@ -24,7 +24,7 @@ LONG_PRESS_MS=600   # hold a finger still this long for a right click (0 = off)
 PAD_BASE=48         # pad 1; 48 = the C of the octave set in Renoise (- and + change it)
 EXIT_NOTE=0x51      # STOP button
 EXIT_HOLD_MS=1000
-LOGS=1              # 1 = write logs to logs/ (test version); 0 = no logs, to spare the SD card
+LOGS=0              # 1 = write logs to logs/ (troubleshooting); 0 = no logs, to spare the SD card
 # -------------------------------------------------------------------------------------------------
 
 D="${AZ0X_SCRIPT_SRCDIR:-$(cd "$(dirname "$0")" && pwd)}"
