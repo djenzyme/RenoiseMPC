@@ -1,5 +1,6 @@
 name: Renoise launcher for MPC Live III
-# Builds the launcher (without Renoise) and tests it with the free Renoise demo.
+# Builds the launcher (without Renoise), tests it with the free Renoise demo, and publishes a release when
+# mpc/VERSION holds a version that has none yet (0.x: marked as a test version).
 # Logs and screenshots: branch ci-results.
 on:
   workflow_dispatch:
@@ -41,3 +42,14 @@ jobs:
         with:
           name: Renoise-MPC-Launcher
           path: ${{ runner.temp }}/out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(cat mpc/VERSION)"
+          if gh release view "$v" > /dev/null 2>&1; then echo "$v is already released"; exit 0; fi
+          find "$RUNNER_TEMP/out" -iname "*linux_arm64*" | grep . && { echo "Renoise must not be in the release"; exit 1; }
+          if tar tzf "$RUNNER_TEMP/out/Launchers/Renoise/system.tar.gz" | grep -E "^opt/renoise|Renoise.license"; then exit 1; fi
+          z="$PWD/Renoise-MPC-Live-III-$v.zip"; (cd "$RUNNER_TEMP/out" && zip -qr "$z" Launchers); ls -la "$z"
+          pre=; case "$v" in v0.*) pre=--prerelease;; esac
+          gh release create "$v" "$z" --target "$GITHUB_SHA" --title "Renoise on the MPC Live III $v" $pre --notes-file mpc/RELEASE_NOTES.md

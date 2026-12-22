@@ -5,7 +5,7 @@
  * talks to Renoise through its OSC server (UDP 8000) and through key presses (XTEST).
  *
  *   pads                notes for the selected instrument and track, with velocity
- *   - / +               pads an octave down / up
+ *   - / +               Renoise's octave down / up (the pads follow it)
  *   PLAY                play / stop          PLAY START   play the song from the top
  *   STOP                stop; hold = quit    REC          edit mode on / off
  *   UNDO  SAVE  LOAD    undo, save, load     LOOP         loop the pattern on / off
@@ -83,6 +83,7 @@ static void key(KeySym s, int mods) {   /* mods: 1 Shift, 2 Ctrl, 4 Alt */
 	XFlush(dpy);
 }
 
+static void padsOff(void);
 #define T "renoise.song().transport"
 static void buttonDown(int n) {
 	switch (n) {
@@ -98,8 +99,8 @@ static void buttonDown(int n) {
 	case 0x45: key(XK_Right, 0); break;
 	case 0x47: key(XK_Tab, 1); break;
 	case 0x48: key(XK_Tab, 0); break;
-	case 0x37: if (padBase >= 12) padBase -= 12; break;
-	case 0x36: if (padBase <= 92) padBase += 12; break;
+	case 0x37: padsOff(); lua(T ".octave=math.max(0," T ".octave-1)"); break;
+	case 0x36: padsOff(); lua(T ".octave=math.min(8," T ".octave+1)"); break;
 	case 0x64: key(XK_o, 4); break;
 	case 0x65: key(XK_l, 4); break;
 	case 0x66: key(XK_b, 4); break;
@@ -116,6 +117,9 @@ static void buttonDown(int n) {
 
 static const int padNotes[16] = { 0x25, 0x24, 0x2A, 0x52, 0x28, 0x26, 0x2E, 0x2C, 0x30, 0x2F, 0x2D, 0x2B, 0x31, 0x37, 0x33, 0x35 };
 static int sounding[16] = { [0 ... 15] = -1 };
+static void padsOff(void) {
+	for (int i = 0; i < 16; i++) if (sounding[i] >= 0) { note(0, sounding[i], 0); sounding[i] = -1; }
+}
 static void pad(int n, int velocity) {
 	for (int i = 0; i < 16; i++) {
 		if (padNotes[i] != n) continue;
@@ -132,7 +136,6 @@ static int me, myPort;
 /* The MPC's controls come to us. Every other input goes to Renoise's port A, also gear plugged in later:
    called every two seconds; an existing connection is left as it is. */
 static void connectAll(snd_seq_t *seq) {
-	static unsigned char seen[256][32];
 	snd_seq_client_info_t *ci; snd_seq_port_info_t *pi;
 	snd_seq_client_info_alloca(&ci); snd_seq_port_info_alloca(&pi);
 	int rc = -1, rp = -1;
@@ -152,20 +155,18 @@ static void connectAll(snd_seq_t *seq) {
 					continue;
 				}
 				const unsigned need = SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ;
-				if ((caps & need) != need || p >= 32 || c > 255 || seen[c][p]) continue;
+				if ((caps & need) != need) continue;
 				if (strstr(cn, "enoise") || strstr(pn, "enoise") || strstr(cn, "Midi Through") || strstr(cn, "JUCE")) continue;
 				if (strstr(cn, "MPC") && (strstr(pn, "Public") || strstr(pn, "Private"))) {
 					if (snd_seq_connect_from(seq, myPort, c, p) == 0) printf("controls: MPC %d:%d %s\n", c, p, pn);
-					seen[c][p] = 1;
 				}
 				else if (rc >= 0) {
 					snd_seq_port_subscribe_t *s;
 					snd_seq_port_subscribe_alloca(&s);
 					snd_seq_addr_t from = { c, p }, to = { rc, rp };
 					snd_seq_port_subscribe_set_sender(s, &from); snd_seq_port_subscribe_set_dest(s, &to);
-					int r = snd_seq_subscribe_port(seq, s);
-					printf("controls: %d:%d %s / %s to Renoise %d:%d: %s\n", c, p, cn, pn, rc, rp, r < 0 ? snd_strerror(r) : "ok");
-					seen[c][p] = 1;
+					if (snd_seq_subscribe_port(seq, s) == 0)   /* fails if already connected */
+						printf("controls: %d:%d %s / %s to Renoise %d:%d\n", c, p, cn, pn, rc, rp);
 				}
 			}
 		}

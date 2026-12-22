@@ -16,7 +16,7 @@ Touch
   three fingers 2 s   quit
 
 MPC controls
-  pads                notes, with velocity        - / +             pads an octave down / up
+  pads                notes, with velocity        - / +             octave down / up (pads too)
   PLAY                play / stop                 PLAY START        play from the top
   STOP                stop; hold 1 s to quit      REC               edit mode on / off
   LOOP                loop the pattern            UNDO              undo

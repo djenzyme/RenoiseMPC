@@ -16,7 +16,7 @@
 ROTATION=rotate-90  # if the picture is upside down, use rotate-270
 RENDERER=auto       # auto, gl (graphics chip) or software (slow, for troubleshooting)
 LONG_PRESS_MS=600   # hold a finger still this long for a right click (0 = off)
-PAD_BASE=48         # note of pad 1 (48 = C-4 in Renoise); the pads go up from there
+PAD_BASE=48         # pad 1; 48 = the C of the octave set in Renoise (- and + change it)
 EXIT_NOTE=0x51      # STOP button
 EXIT_HOLD_MS=1000
 LOGS=1              # 1 = write logs to logs/ (test version); 0 = no logs, to spare the SD card
