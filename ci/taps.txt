@@ -18,6 +18,11 @@ close-menu 640 330
 @1 0x6A 100
 busy
 frozen
+song-menu 270 14
+song-comments 290 203
+comment-text 640 400
+typing
+closetop comments
 slide-left 3 900 400 500 400
 menu-after-slide 40 14
 close-menu 640 330

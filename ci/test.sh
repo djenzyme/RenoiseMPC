@@ -60,6 +60,11 @@ while read -r name x y more; do
 	frozen) shot "$i-frozen-0-left"; kill -STOP $1   # slide while Renoise cannot draw
 		pkill -USR2 -x mpc-touch; sleep 1; shot "$i-frozen-1-slid"; kill -CONT $1; sleep 3; shot "$i-frozen-2-after"
 		pkill -USR2 -x mpc-touch; sleep 1;;
+	typing) t() { echo "$1" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap; while [ -e /dev/shm/tap ]; do sleep 0.1; done; sleep 0.6; }
+		for k in "k 3 1" "k 40 1" "k 43 0" "k 4 1" "k 30 0" "k 57 0"; do t "$k"; done   # USB: "@#(pound)a, on-screen: @"#a
+		pkill -USR1 -x mpc-touch; sleep 1
+		for k in "95 698" "217 508" "95 698" "1041 635" "95 698" "302 508" "200 635"; do t "$k"; done
+		pkill -USR1 -x mpc-touch; sleep 1; shot "$i-typing";;
 	layout) xev -event keyboard -geometry 500x200+300+100 > "$MPC_APP_DIR/logs/keys.txt" 2>&1 & XE=$!; sleep 2   # what reaches a program
 		for t in "k 3 1" "k 40 1" "k 43 0" "k 4 1" "k 30 0"; do echo "$t" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap; while [ -e /dev/shm/tap ]; do sleep 0.1; done; sleep 0.5; done
 		pkill -USR1 -x mpc-touch; sleep 1   # on-screen: Shift 2, Shift ', Shift 3, a
