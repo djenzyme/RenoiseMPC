@@ -91,10 +91,6 @@ XPID=$!
 for i in $(seq 100); do [ -S /tmp/.X11-unix/X5 ] && break; kill -0 $XPID 2>/dev/null || break; sleep 0.1; done
 [ -S /tmp/.X11-unix/X5 ] || { echo "X11 desktop did not start"; kill $WPID; exit 1; }
 export DISPLAY=:5
-# The same layout for simulated keys (on-screen keyboard, MPC buttons): they come from a device of their own, number 5
-# ("Virtual core XTEST keyboard"), which setxkbmap does not reach under Xwayland.
-setxkbmap -layout "${MPC_KEYBOARD:-gb}" -print | xkbcomp -w 0 -i 5 - :5
-echo "keyboard: ${MPC_KEYBOARD:-gb}, simulated keys: $(xkbcomp -w 0 -i 5 :5 - 2>/dev/null | grep -m1 xkb_symbols)"
 openbox --sm-disable --config-file /opt/mpc/openbox.xml >> "$WL" 2>&1 &
 OPID=$!
 aplay -l 2>/dev/null | grep '^card'

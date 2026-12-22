@@ -222,13 +222,18 @@ static void showKeyboard(int on, int top) {
 	}
 }
 
-/* the key that gives a character in the current layout, and whether it needs Shift */
+/* The key that gives a character, and whether it needs Shift. Simulated keys come from an X device of their own (5, "Virtual
+   core XTEST keyboard") that stays American under Xwayland, whatever the USB keyboard's layout is; programs are told
+   of the change with every switch between the two. So the keys are looked up in that device's layout. */
 static KeyCode findKey(KeySym s, int *shift) {
-	int lo, hi;
-	XDisplayKeycodes(dpy, &lo, &hi);
-	for (int level = 0; level < 2; level++)
-		for (int c = lo; c <= hi; c++)
-			if (XkbKeycodeToKeysym(dpy, c, 0, level) == s) { *shift = level; return c; }
+	static XkbDescPtr map;
+	if (!map) map = XkbGetMap(dpy, XkbAllClientInfoMask, 5);
+	for (int level = 0; map && level < 2; level++)
+		for (int c = map->min_key_code; c <= map->max_key_code; c++)
+			if (XkbKeyNumGroups(map, c) > 0 && level < XkbKeyGroupWidth(map, c, 0) && XkbKeySymEntry(map, c, level, 0) == s) {
+				*shift = level;
+				return c;
+			}
 	return 0;
 }
 static void typeDown(Key *k) {
