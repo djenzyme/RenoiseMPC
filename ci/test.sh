@@ -52,7 +52,8 @@ while read -r name x y more; do
 		w=$(xprop -root _NET_CLIENT_LIST_STACKING | grep -oE '0x[0-9a-f]+' | tail -1); xprop -id $w WM_NAME _NET_FRAME_EXTENTS _NET_WM_WINDOW_TYPE
 		read -r cx cy < <(xwininfo -id $w | awk '/Absolute upper-left X/{x=$4} /Absolute upper-left Y/{y=$4} /Width/{w=$2} END{print x+w-22, y-18}')
 		echo "test: close button at $cx $cy"; echo "$cx $cy" > /dev/shm/tap; sleep 2; shot "$i-$name-$x";;
-	busy) for i in $(seq 12); do timeout 25 sh -c "while :; do :; done" & done   # panel buttons while Renoise gets little time
+	busy) echo 'test: overload from here' >> "$MPC_APP_DIR/logs/renoise.txt"
+		for i in $(seq 12); do timeout 25 sh -c "while :; do :; done" & done   # panel buttons while Renoise gets little time
 		/opt/mpc/mpc-controls --send 1 0x49 100; sleep 1   # edit mode: any note would show
 		for b in 0x64 0x65 0x66 0x67 0x68 0x69 0x6A 0x64 0x65 0x66 0x67 0x68 0x48 0x47 0x66 0x66; do /opt/mpc/mpc-controls --send 1 $b 100; sleep 0.4; done
 		sleep 14; shot "$nr-busy"; /opt/mpc/mpc-controls --send 1 0x49 100;;
@@ -94,7 +95,8 @@ check "drive writable from inside" 'grep -q "drive: read/write OK" "$RES/session
 check "Renoise started" 'grep -q "Enter MainLoop" "$RES/renoise.txt"'
 check "sound opened with 2 channels at 44100 Hz" 'grep -q "rtcap: .*2 channels, 44100 Hz.*: ok" "$RES/renoise.txt" && grep -q "mpc-pcm: closing" "$RES/renoise.txt"'
 check "what Renoise made was played (two blocks may miss at start and end)" 'awk "/Renoise offered/ { n++; if (\$4 - \$9 > 1024) bad = 1; if (\$(NF-2) < 43500 || \$(NF-2) > 44700) bad = 1 } END { exit !(n && !bad) }" "$RES/renoise.txt"'
-check "sound never late" 'grep -q "mpc-pcm: closing.*late 0 times, device ran dry 0 times" "$RES/renoise.txt"'
+check "sound never late, until the overload test" 'sed "/test: overload from here/,\$d" "$RES/renoise.txt" | grep -a "Renoise late" | tail -1 | grep -q "late 0 times, device ran dry 0 times"'
+check "sound device never ran dry, not even then" 'grep -aq "mpc-pcm: closing.*device ran dry 0 times" "$RES/renoise.txt"'
 check "sliding needs no drawing by Renoise" '[ "$(compare -metric AE "$RES"/*-frozen-1-slid.png "$RES"/*-frozen-2-after.png null: 2>&1 | grep -oE "^[0-9]+")" -lt 3000 ] && [ "$(compare -metric AE "$RES"/*-frozen-0-left.png "$RES"/*-frozen-2-after.png null: 2>&1 | grep -oE "^[0-9]+")" -gt 30000 ]'
 check "our settings accepted" 'grep -q "<OscServerEnabled>true" "$C" && grep -q "<WarpCursorOnDrag>false" "$C" && grep -q SkinColors "$C"'
 check "quits when asked" 'grep -q "Renoise exited with status 0" "$RES/session.txt" && ! grep -q "still open" "$RES/session.txt"'
