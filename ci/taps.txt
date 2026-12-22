@@ -1,4 +1,8 @@
 edit-menu 75 14
+preferences 142 496
+@1 0x49 100
+closetop prefs
+edit-menu 75 14
 close-menu 640 330
 slide-left 3 900 400 500 400
 menu-after-slide 40 14

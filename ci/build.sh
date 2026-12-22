@@ -13,7 +13,8 @@ RUN gcc -O2 -Wall -o /mpc-controls /mpc-controls.c -lasound -lX11 -lXtst \
  && gcc -O2 -Wall -o /mpc-touch /mpc-touch.c -lX11 -lXtst -lcairo -lm \
  && gcc -O2 -Wall -o /mpc-message /mpc-message.c -lX11 -lcairo \
  && gcc -O2 -Wall -o /mpc-inputs /mpc-inputs.c -lasound -lm \
- && gcc -O2 -Wall -shared -fPIC -o /rtcap.so /rtcap.c -lasound -ldl
+ && gcc -O2 -Wall -shared -fPIC -o /rtcap.so /rtcap.c -lasound -ldl \
+ && gcc -O2 -Wall -shared -fPIC -DPIC -o /mpc-pcm.so /mpc-pcm.c -lasound
 
 FROM public.ecr.aws/docker/library/ubuntu:24.04
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -24,16 +25,18 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
  && dpkg-query -W -f '${Package} ${Version}\n' > /opt/ubuntu-packages.txt \
  && rm -rf /var/lib/apt /var/cache /usr/share/man /usr/share/locale /usr/share/i18n /usr/share/info \
  && find /usr/share/doc -type f ! -name copyright -delete
-COPY --from=helper /mpc-controls /mpc-touch /mpc-message /mpc-inputs /rtcap.so /opt/mpc/
+COPY --from=helper /mpc-controls /mpc-touch /mpc-message /mpc-inputs /rtcap.so /mpc-pcm.so /opt/mpc/
+COPY theme /usr/share/themes/MPC
 COPY session mpc-sound mpc-config VERSION openbox.xml /opt/mpc/
 RUN sed -i 's/^hosts:.*/hosts: files/' /etc/nsswitch.conf
 # session relies on this setting; stop if a weston update drops it
 RUN grep -rlq WESTON_FORCE_RENDERER /usr/lib/aarch64-linux-gnu/libweston-*
 RUN chmod 755 /opt/mpc/* && mkdir -p /Drive
 EOF
+cp -r "$MPC/theme" "$W/"
 cp "$MPC"/*.c "$MPC"/rootfs/* "$MPC/VERSION" "$W/"
 docker build -t renoise-mpc "$W"
-docker run --rm renoise-mpc bash -c 'for f in /opt/mpc/mpc-{controls,touch,message,inputs} /opt/mpc/rtcap.so; do ldd $f 2>&1 | grep "not found" && exit 1; done; exit 0'
+docker run --rm renoise-mpc bash -c 'for f in /opt/mpc/mpc-{controls,touch,message,inputs} /opt/mpc/{rtcap,mpc-pcm}.so; do ldd $f 2>&1 | grep "not found" && exit 1; done; exit 0'
 c=$(docker create renoise-mpc /bin/true)
 docker export "$c" | gzip -6 > "$OUT/Launchers/Renoise/system.tar.gz"
 docker rm "$c" > /dev/null

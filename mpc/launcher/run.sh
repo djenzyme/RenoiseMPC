@@ -15,9 +15,9 @@
 # ---- settings -----------------------------------------------------------------------------------
 SCALE=150           # size of everything in Renoise, in percent: 100, 125 or 150. 125 just fits the screen;
                     # at 150 slide the view with three fingers, or press MAIN to jump left / right
-SOUND_BUFFER=512    # 256, 512 or 1024 (three of these are used): higher = safer sound, slower response
+SOUND_BUFFER=512    # 256, 512 or 1024 (two of these are used): higher = safer sound, slower response
 AUDIO_THREADS=3     # how many threads Renoise mixes with
-REALTIME=0          # 1 = real-time priority for sound (v0.1 did this and the sound was choppy)
+REALTIME=0          # 1 = real-time priority for Renoise's sound threads (not recommended)
 ROTATION=rotate-90  # if the picture is upside down, use rotate-270
 RENDERER=auto       # auto, gl (graphics chip) or software (slow, for troubleshooting)
 LONG_PRESS_MS=600   # hold a finger still this long for a right click (0 = off)

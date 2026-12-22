@@ -2,7 +2,8 @@
  * mpc-controls <Renoise pid> <mpc-touch pid> <quit note> <hold ms> <note of pad 1>
  *
  * Connects the MPC's own controls, and MIDI gear plugged into the MPC, to Renoise. Reads the ALSA sequencer;
- * talks to Renoise through its OSC server (UDP 8000) and through key presses (XTEST).
+ * the pads go to
+ * Renoise as MIDI, the buttons through its OSC server (UDP 8000) and as key presses (XTEST).
  *
  *   pads                notes for the selected instrument and track, with velocity
  *   - / +               Renoise's octave down / up (the pads follow it)
@@ -19,7 +20,9 @@
  * Other MIDI inputs (USB, DIN) are connected to Renoise's own "MIDI In Port A".
  * "mpc-controls --send <channel> <note> <velocity>" acts once as if that note had come in (tests).
  */
+#include <X11/Xatom.h>
 #include <X11/Xlib.h>
+#include <X11/Xutil.h>
 #include <X11/keysym.h>
 #include <X11/extensions/XTest.h>
 #include <alsa/asoundlib.h>
@@ -58,15 +61,43 @@ static void sendOsc(const char *b, int n) {
 	if (sock < 0) sock = socket(AF_INET, SOCK_DGRAM, 0);
 	sendto(sock, b, n, MSG_NOSIGNAL, (struct sockaddr *)&a, sizeof a);
 }
+/* Renoise 3.5.5 crashes when a message arrives while its Preferences are open and a song is being loaded
+   (its list of received messages): the buttons that need messages wait until the window is closed. */
+static int preferencesOpen(void) {
+	Atom type; int fmt, open = 0; unsigned long n = 0, left; unsigned char *d = NULL;
+	if (!dpy) return 0;
+	XGetWindowProperty(dpy, DefaultRootWindow(dpy), XInternAtom(dpy, "_NET_CLIENT_LIST", 0), 0, 100, 0, XA_WINDOW, &type, &fmt, &n, &left, &d);
+	for (unsigned long i = 0; d && i < n; i++) {
+		char *name = NULL;
+		if (XFetchName(dpy, ((Window *)d)[i], &name) && name) { open |= strstr(name, "references") != NULL; XFree(name); }
+	}
+	if (d) XFree(d);
+	return open;
+}
+static int onError(Display *d, XErrorEvent *e) { (void)d; (void)e; return 0; }   /* a window that just closed */
+
 static void lua(const char *code) {
+	if (preferencesOpen()) { printf("controls: Preferences is open, button ignored\n"); return; }
 	char b[1024];
 	int n = put(b, 0, "/renoise/evaluate");
 	n = put(b, n, ",s");
 	n = put(b, n, code);
 	sendOsc(b, n);
 }
+static snd_seq_t *seqOut;
+static int outPort = -1;
 static void note(int on, int key, int velocity) {   /* as from a MIDI keyboard: selected instrument, can be recorded */
-	char b[64];
+	if (seqOut) {   /* connected to Renoise's MIDI In Port A by connectAll */
+		snd_seq_event_t e;
+		snd_seq_ev_clear(&e);
+		snd_seq_ev_set_source(&e, outPort);
+		snd_seq_ev_set_subs(&e);
+		snd_seq_ev_set_direct(&e);
+		if (on) snd_seq_ev_set_noteon(&e, 0, key, velocity); else snd_seq_ev_set_noteoff(&e, 0, key, 0);
+		snd_seq_event_output_direct(seqOut, &e);
+		return;
+	}
+	char b[64];   /* without MIDI (tests): as a message */
 	int n = put(b, 0, "/renoise/trigger/midi");
 	n = put(b, n, ",i");
 	uint32_t v = htonl((on ? 0x90 : 0x80) | key << 8 | velocity << 16);
@@ -146,7 +177,7 @@ static void connectAll(snd_seq_t *seq) {
 		while (snd_seq_query_next_client(seq, ci) >= 0) {
 			int c = snd_seq_client_info_get_client(ci);
 			const char *cn = snd_seq_client_info_get_name(ci);
-			if (c == me || c == 0) continue;
+			if (c == 0) continue;
 			snd_seq_port_info_set_client(pi, c); snd_seq_port_info_set_port(pi, -1);
 			while (snd_seq_query_next_port(seq, pi) >= 0) {
 				int p = snd_seq_port_info_get_port(pi);
@@ -180,6 +211,7 @@ static int alive(void) { return kill(app, 0) == 0 || errno == EPERM; }
 int main(int argc, char **argv) {
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	dpy = XOpenDisplay(NULL);
+	XSetErrorHandler(onError);
 	if (argc == 5 && !strcmp(argv[1], "--send")) {
 		int ch = atoi(argv[2]), n = strtol(argv[3], NULL, 0), v = atoi(argv[4]);
 		if (ch == 10) { pad(n, v); usleep(200000); pad(n, 0); }
@@ -197,6 +229,8 @@ int main(int argc, char **argv) {
 	snd_seq_set_client_name(seq, "mpc-controls");
 	me = snd_seq_client_id(seq);
 	myPort = snd_seq_create_simple_port(seq, "in", SND_SEQ_PORT_CAP_WRITE | SND_SEQ_PORT_CAP_SUBS_WRITE, SND_SEQ_PORT_TYPE_APPLICATION);
+	outPort = snd_seq_create_simple_port(seq, "pads", SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ, SND_SEQ_PORT_TYPE_APPLICATION);
+	if (outPort >= 0) seqOut = seq;
 	int np = snd_seq_poll_descriptors_count(seq, POLLIN);
 	struct pollfd *pf = calloc(np, sizeof *pf);
 	snd_seq_poll_descriptors(seq, pf, np, POLLIN);

@@ -2,11 +2,11 @@
  * rtcap.so: loaded in front of the system libraries when Renoise starts (LD_PRELOAD). Renoise itself is not changed.
  *
  * 1. Its sound threads run at normal priority, but favoured (nice -16). At real-time priority, on all eight cores,
- *    they kept the MPC from serving its own USB sound device in time: choppy sound (v0.1). MPC_REALTIME=1 brings
+ *    they compete with the MPC's own kernel threads for USB sound and touch. MPC_REALTIME=1 brings
  *    real-time priority back, limited to 40: the MPC's kernel serves the touch screen at 50.
  * 2. The MPC's sound device is opened through the ALSA configuration (mpc_out, mpc_in): 2 channels instead of
  *    30 out and 26 in. MPC_SOUND_DIRECT=1 leaves it alone.
- * 3. What is opened, and how often the sound ran dry, is written to stderr.
+ * 3. What is opened is written to stderr.
  */
 #define _GNU_SOURCE
 #include <alsa/asoundlib.h>
@@ -57,12 +57,10 @@ int pthread_attr_setschedpolicy(pthread_attr_t *a, int policy) {
 	NEXT(pthread_attr_setschedpolicy); return realtime() ? next(a, policy) : 0;
 }
 
-/* ---- watch: favours the sound threads and reports how often the sound ran dry -------------------- */
+/* ---- watch: favours the sound threads ---- */
 
-static volatile int dry, writes;
 static void *watch(void *x) {
 	(void)x;
-	int told = 0, seconds = 0;
 	for (;; sleep(1)) {
 		DIR *d = opendir("/proc/self/task");
 		struct dirent *e;
@@ -76,10 +74,6 @@ static void *watch(void *x) {
 			fclose(f);
 		}
 		if (d) closedir(d);
-		if (++seconds % 10 == 0 && (dry != told || seconds % 60 == 0)) {
-			fprintf(stderr, "rtcap: %d s: sound ran dry %d times (%d blocks written)\n", seconds, dry, writes);
-			told = dry;
-		}
 	}
 	return NULL;
 }
@@ -92,16 +86,7 @@ static void soundThread(void) {   /* called by the thread that feeds the sound d
 snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t *pcm, const void *b, snd_pcm_uframes_t n) {
 	NEXT(snd_pcm_writei);
 	soundThread();
-	snd_pcm_sframes_t r = next(pcm, b, n);
-	if (r == -EPIPE) dry++;
-	writes++;
-	return r;
-}
-snd_pcm_sframes_t snd_pcm_avail_update(snd_pcm_t *pcm) {
-	NEXT(snd_pcm_avail_update);
-	snd_pcm_sframes_t r = next(pcm);
-	if (r == -EPIPE) dry++;
-	return r;
+	return next(pcm, b, n);
 }
 
 static int direct(void) { const char *e = getenv("MPC_SOUND_DIRECT"); return e && *e == '1'; }

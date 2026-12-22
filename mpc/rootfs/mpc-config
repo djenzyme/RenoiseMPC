@@ -39,7 +39,7 @@ if [ ! -s "$C" ]; then
 	  </MidiIO>
 	  <AudioIO>
 	    <BufferLengths><BufferLength>11.6099777</BufferLength><BufferLength>10</BufferLength></BufferLengths>
-	    <NumberOfBuffers><NumberOfBuffer>3</NumberOfBuffer><NumberOfBuffer>2</NumberOfBuffer></NumberOfBuffers>
+	    <NumberOfBuffers><NumberOfBuffer>2</NumberOfBuffer><NumberOfBuffer>2</NumberOfBuffer></NumberOfBuffers>
 	  </AudioIO>
 	</RenoisePrefs>
 	EOF
@@ -53,10 +53,10 @@ set_to OscServerProtocol Udp
 set_to WindowedMode true          # a window can be larger than the screen, and be moved
 set_to WindowedModePosition 0,0
 set_to WindowedModeIsMaximized false
-set_to ForceUsingSystemWindowDecorations true   # no title bar: more room
+set_to ForceUsingSystemWindowDecorations true   # no title bar of its own: more room
 set_to NumberOfConcurrentAudioThreads "${MPC_AUDIO_THREADS:-3}"
 ms=$(awk -v n="${MPC_SOUND_BUFFER:-512}" 'BEGIN { printf "%.7f", n * 1000 / 44100 }')
-sed -i "0,/<BufferLength>[^<]*</s//<BufferLength>$ms</; 0,/<NumberOfBuffer>[^<]*</s//<NumberOfBuffer>3</" "$C"
+sed -i "0,/<BufferLength>[^<]*</s//<BufferLength>$ms</; 0,/<NumberOfBuffer>[^<]*</s//<NumberOfBuffer>2</" "$C"
 
 # The size only when SCALE in run.sh was changed, so a size chosen inside Renoise stays. The scopes at the top
 # need too much height at the larger sizes: hidden then (step button 9 or Renoise's small arrow brings them back).

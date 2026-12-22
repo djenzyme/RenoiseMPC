@@ -47,6 +47,10 @@ while read -r name x y more; do
 	i=$(printf %02d $n); n=$((n + 1))
 	case $name in
 	@*) /opt/mpc/mpc-controls --send "${name#@}" "$x" "$y"; sleep 1; shot "$i-ch${name#@}-$x";;
+	closetop) xprop -root _NET_CLIENT_LIST_STACKING | cut -c1-200   # the close button of the front window
+		w=$(xprop -root _NET_CLIENT_LIST_STACKING | grep -oE '0x[0-9a-f]+' | tail -1); xprop -id $w WM_NAME _NET_FRAME_EXTENTS _NET_WM_WINDOW_TYPE
+		read -r cx cy < <(xwininfo -id $w | awk '/Absolute upper-left X/{x=$4} /Absolute upper-left Y/{y=$4} /Width/{w=$2} END{print x+w-22, y-18}')
+		echo "test: close button at $cx $cy"; echo "$cx $cy" > /dev/shm/tap; sleep 2; shot "$i-$name-$x";;
 	main) pkill -USR2 -x mpc-touch; sleep 1; shot "$i-$name";;
 	keyboard) pkill -USR1 -x mpc-touch; sleep 1; shot "$i-$name";;
 	*) if [ ! -e /dev/shm/notouch ]; then
@@ -79,7 +83,7 @@ C=$(ls "$APPDIR"/user/config/Renoise/V*/Config.xml | head -1); cp "$C" "$RES/Con
 check "MPC software stopped, then restarted" '[ "$(tr "\n" " " < /tmp/stub/calls)" = "stop acvs start acvs " ]'
 check "drive writable from inside" 'grep -q "drive: read/write OK" "$RES/session.txt"'
 check "Renoise started" 'grep -q "Enter MainLoop" "$RES/renoise.txt"'
-check "sound opened with 2 channels at 44100 Hz" 'grep -q "rtcap: .*2 channels, 44100 Hz.*: ok" "$RES/renoise.txt"'
+check "sound opened with 2 channels at 44100 Hz" 'grep -q "rtcap: .*2 channels, 44100 Hz.*: ok" "$RES/renoise.txt" && grep -q "mpc-pcm: closing" "$RES/renoise.txt"'
 check "our settings accepted" 'grep -q "<OscServerEnabled>true" "$C" && grep -q "<WarpCursorOnDrag>false" "$C" && grep -q SkinColors "$C"'
 check "quits when asked" 'grep -q "Renoise exited with status 0" "$RES/session.txt" && ! grep -q "still open" "$RES/session.txt"'
 check "nothing left mounted" '! grep -q /tmp/renoise-mpc /proc/mounts'

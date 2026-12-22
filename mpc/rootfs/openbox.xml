@@ -1,20 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Window manager settings: the main window starts at the top left (it can be larger than the screen: mpc-touch
-     moves it), dialogs keep their size and are centred.
-     No keyboard or mouse shortcuts of its own, so everything reaches Renoise. -->
+<!-- Window manager settings: the main window starts at the top left without a title bar (it can be larger than the
+     screen: mpc-touch moves it). All other windows are centred, with a title bar to drag and a button to close them.
+     No keyboard shortcuts of its own, so everything reaches Renoise. -->
 <openbox_config xmlns="http://openbox.org/3.4/rc">
   <focus><focusNew>yes</focusNew><followMouse>no</followMouse></focus>
   <placement><policy>Smart</policy><center>yes</center></placement>
+  <theme>
+    <name>MPC</name><titleLayout>LC</titleLayout><keepBorder>yes</keepBorder>
+    <font place="ActiveWindow"><name>DejaVu Sans</name><size>14</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>DejaVu Sans</name><size>14</size><weight>bold</weight></font>
+  </theme>
   <desktops><number>1</number><popupTime>0</popupTime></desktops>
   <keyboard/>
   <mouse>
+    <dragThreshold>4</dragThreshold>
     <context name="Client">
       <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
     </context>
+    <context name="Titlebar">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="Left" action="Drag"><action name="Move"/></mousebind>
+    </context>
+    <context name="Close">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="Left" action="Click"><action name="Close"/></mousebind>
+    </context>
   </mouse>
   <applications>
-    <application class="*"><decor>no</decor><focus>yes</focus></application>
-    <application class="*" type="dialog"><decor>no</decor><position force="yes"><x>center</x><y>center</y></position></application>
-    <application class="*" type="normal" title="Renoise (*"><decor>no</decor><position force="yes"><x>0</x><y>0</y></position></application>
+    <application class="*"><decor>yes</decor><focus>yes</focus><position force="yes"><x>center</x><y>center</y></position></application>
+    <application class="*" type="splash"><decor>no</decor></application>
+    <application class="*" title="Renoise (*"><decor>no</decor><position force="yes"><x>0</x><y>0</y></position></application>
   </applications>
 </openbox_config>
