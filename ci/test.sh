@@ -39,23 +39,24 @@ export WAYLAND_DISPLAY=wayland-mpc
 ( while sleep 1; do pkill -x xmessage && echo "test: dismissed a message"; done ) & K=$!
 shot() { mkdir -p "/tmp/shot/$1"; cd "/tmp/shot/$1"; weston-screenshooter; cp *.png "/Drive/$1.png"; }
 sleep 25; shot 00-start; n=1
+song=$(ls /opt/renoise/*/Resources/Library/Songs/*Daed* | head -1)
+/opt/mpc/mpc-controls --lua "renoise.app():load_song('$song')"; sleep 5
+/opt/mpc/mpc-controls --send 1 0x53 100; sleep 8; shot 00-song-playing; echo "test: load while playing"; top -b -n 1 | sed -n '7,10p'
+/opt/mpc/mpc-controls --send 1 0x51 100; sleep 1; /opt/mpc/mpc-controls --lua "renoise.app():new_song()"; sleep 3
 while read -r name x y; do
 	i=$(printf %02d $n); n=$((n + 1))
 	case $name in
 	@*) /opt/mpc/mpc-controls --send "${name#@}" "$x" "$y"; sleep 1; shot "$i-ch${name#@}-$x";;
+	keyboard) pkill -USR1 -x mpc-touch; sleep 1; shot "$i-$name";;
 	*) if [ ! -e /dev/shm/notouch ]; then
 		echo "$x $y" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap
 		while [ -e /dev/shm/tap ]; do sleep 0.1; done; sleep 1; shot "$i-$name"
 	   fi;;
 	esac
 done < /dev/shm/taps
-/opt/mpc/mpc-controls --send 1 0x6B 100   # keyboard away
-song=$(ls /opt/renoise/*/Resources/Library/Songs/*Daed* | head -1)
-/opt/mpc/mpc-controls --lua "renoise.app():load_song('$song')"; sleep 4; shot 80-song
-/opt/mpc/mpc-controls --send 1 0x53 100; sleep 8; shot 81-song-playing; echo "test: load while playing"; top -b -n 1 | head -14
-for t in /proc/$1/task/*; do echo "$(cat $t/comm) $(chrt -p ${t##*/} 2>/dev/null | tr '\n' ' ')"; done | sort | uniq -c
-/opt/mpc/mpc-controls --send 1 0x51 100; sleep 1; pkill -TERM -x mpc-touch; sleep 3; shot 98-quit
-sleep 2; kill $K; kill -0 $1 2>/dev/null && { echo "test: still open, ending it"; kill -TERM $1; }
+pkill -TERM -x mpc-touch; sleep 3; shot 98-quit
+if [ ! -e /dev/shm/notouch ]; then echo "640 448" > /dev/shm/tap; sleep 5; fi   # "No" to saving
+kill $K; kill -0 $1 2>/dev/null && { echo "test: still open, ending it"; kill -TERM $1; }
 H
 chmod 755 /dev/shm/hook.sh; cp "$HERE/taps.txt" /dev/shm/taps
 

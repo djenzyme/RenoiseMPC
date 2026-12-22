@@ -54,7 +54,8 @@ static long long now(void) {
 
 static void moveTo(double x, double y) { XTestFakeMotionEvent(dpy, -1, (int)x, (int)y, 0); }
 static void button(int b, int down) { XTestFakeButtonEvent(dpy, b, down, 0); }
-static void click(int b) { button(b, 1); button(b, 0); }
+/* a real press lasts a moment; without it Renoise misses the click */
+static void click(int b) { XTestFakeButtonEvent(dpy, b, 1, 10); XTestFakeButtonEvent(dpy, b, 0, b > 3 ? 2 : 40); }
 static void key(KeySym s, int down) {
 	KeyCode c = XKeysymToKeycode(dpy, s);
 	if (c) XTestFakeKeyEvent(dpy, c, down, 0);
@@ -180,12 +181,15 @@ static void typeDown(Key *k) {
 	if (ctrlOn) key(XK_Control_L, 1);
 	if (altOn) key(XK_Alt_L, 1);
 	if (sh) key(XK_Shift_L, 1);
-	key(s, 1);
+	KeyCode c = XKeysymToKeycode(dpy, s);
+	if (c) XTestFakeKeyEvent(dpy, c, 1, ctrlOn || altOn || sh ? 10 : 0);
 	heldSym = s;
 }
 static void typeUp(void) {
 	if (!heldSym) return;
-	key(heldSym, 0); heldSym = 0;
+	KeyCode c = XKeysymToKeycode(dpy, heldSym);
+	if (c) XTestFakeKeyEvent(dpy, c, 0, 15);
+	heldSym = 0;
 	key(XK_Shift_L, 0); key(XK_Alt_L, 0); key(XK_Control_L, 0);
 }
 static int repeats(const Key *k) {

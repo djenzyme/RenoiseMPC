@@ -16,6 +16,7 @@ if [ ! -s "$C" ]; then
 	    <MaxFrameRate>30</MaxFrameRate>
 	  </GraphPortPrefs>
 	  <ShowWelcomeDialog>false</ShowWelcomeDialog>
+	$(sed '/<?xml/d; s/<SkinColors[^>]*>/<SkinColors>/' "$dir/Resources/Themes/Default.xrnc")
 	  <BaseViewsPrefs>
 	    <ShowTooltips>false</ShowTooltips>
 	    <WarpCursorOnDrag>false</WarpCursorOnDrag>
@@ -25,6 +26,12 @@ if [ ! -s "$C" ]; then
 	    <OscServerPort>8000</OscServerPort>
 	    <OscServerProtocol>Udp</OscServerProtocol>
 	  </PlayerPrefs>
+	  <MidiIO>
+	    <SyncInDeviceName>Renoise MIDI In Sync</SyncInDeviceName>
+	    <SyncOutDeviceName>Renoise MIDI Out Sync</SyncOutDeviceName>
+	    <MasterInDeviceNameA>Renoise MIDI In Port A</MasterInDeviceNameA>
+	    <MasterInDeviceNameB>Renoise MIDI In Port B</MasterInDeviceNameB>
+	  </MidiIO>
 	</RenoisePrefs>
 	EOF
 	exit

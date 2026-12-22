@@ -64,21 +64,22 @@ static void lua(const char *code) {
 	n = put(b, n, code);
 	sendOsc(b, n);
 }
-static void note(int on, int key, int velocity) {   /* -1, -1: the selected instrument and track */
-	char b[128];
-	int n = put(b, 0, on ? "/renoise/trigger/note_on" : "/renoise/trigger/note_off");
-	n = put(b, n, on ? ",iiii" : ",iii");
-	int32_t v[4] = { htonl(-1), htonl(-1), htonl(key), htonl(velocity) };
-	memcpy(b + n, v, on ? 16 : 12);
-	sendOsc(b, n + (on ? 16 : 12));
+static void note(int on, int key, int velocity) {   /* as from a MIDI keyboard: selected instrument, can be recorded */
+	char b[64];
+	int n = put(b, 0, "/renoise/trigger/midi");
+	n = put(b, n, ",i");
+	uint32_t v = htonl((on ? 0x90 : 0x80) | key << 8 | velocity << 16);
+	memcpy(b + n, &v, 4);
+	sendOsc(b, n + 4);
 }
 static void key(KeySym s, int mods) {   /* mods: 1 Shift, 2 Ctrl, 4 Alt */
 	static const KeySym m[3] = { XK_Shift_L, XK_Control_L, XK_Alt_L };
 	if (!dpy) return;
+	const int wait = mods ? 10 : 2;   /* ms; Renoise misses a Shift, Ctrl or Alt that comes at the same moment */
 	for (int i = 0; i < 3; i++) if (mods >> i & 1) XTestFakeKeyEvent(dpy, XKeysymToKeycode(dpy, m[i]), 1, 0);
 	KeyCode c = XKeysymToKeycode(dpy, s);
-	XTestFakeKeyEvent(dpy, c, 1, 0); XTestFakeKeyEvent(dpy, c, 0, 0);
-	for (int i = 2; i >= 0; i--) if (mods >> i & 1) XTestFakeKeyEvent(dpy, XKeysymToKeycode(dpy, m[i]), 0, 0);
+	XTestFakeKeyEvent(dpy, c, 1, wait); XTestFakeKeyEvent(dpy, c, 0, wait);
+	for (int i = 2; i >= 0; i--) if (mods >> i & 1) XTestFakeKeyEvent(dpy, XKeysymToKeycode(dpy, m[i]), 0, wait);
 	XFlush(dpy);
 }
 
