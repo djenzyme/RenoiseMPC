@@ -1,0 +1,31 @@
+#!/bin/bash
+# probe.sh <results folder>: learn how the Renoise demo behaves (settings file, sizes, sound, OSC).
+set -u
+RES="$1"; mkdir -p "$RES"; W=$(mktemp -d); cd "$W"
+apt-get update -qq; apt-get install -y -qq xvfb openbox xdotool imagemagick libxtst6 libxcursor1 libxinerama1 \
+	libmpg123-0t64 libjack-jackd2-0 libasound2t64 alsa-utils x11-utils fonts-dejavu-core "linux-modules-extra-$(uname -r)" > /dev/null 2>&1
+modprobe snd-dummy; modprobe snd-seq; aplay -l
+for v in 3_4_2 3_4_3 3_5_5 3_5_4; do
+	for u in "https://files.renoise.com/demo/Renoise_${v}_Demo_Linux_arm64.tar.gz" "https://files.renoise.com/demo/Renoise_${v}_Linux_arm64.tar.gz"; do
+		code=$(curl -sL -o r.tgz -w '%{http_code}' "$u"); echo "$code $u"
+		[ "$code" = 200 ] && gzip -t r.tgz 2>/dev/null && break 2
+	done
+done
+curl -sL https://www.renoise.com/download | grep -oE 'https?://[^"]*(tar\.gz|arm64)[^"]*' | sort -u | head
+[ -s r.tgz ] && tar xzf r.tgz || exit 1
+cd */ && ls && ldd renoise | grep "not found"
+export HOME=$W/home XDG_CONFIG_HOME=$W/config XDG_DATA_HOME=$W/data DISPLAY=:7
+mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+Xvfb :7 -screen 0 1280x800x24 & sleep 2; openbox & sleep 1
+shot() { import -window root "$RES/$1.png"; }
+run() { ./renoise > "$RES/$1-stdout.txt" 2>&1 & P=$!; sleep 15; shot "$1-1"; }
+run first
+wmctrl -l 2>/dev/null; xdotool search --name . getwindowname %@ 2>/dev/null
+xdotool key Escape; sleep 2; shot first-2
+WID=$(xdotool search --pid $P | tail -1); xprop -id "$WID" | head -40; xwininfo -id "$WID"
+ls /proc/$P/task | while read t; do chrt -p $t; done 2>/dev/null | sort | uniq -c
+xdotool search --name "Renoise" windowclose; sleep 4; shot first-3-close
+kill -0 $P && { xdotool key Return; sleep 3; shot first-4; kill -TERM $P; sleep 5; kill -9 $P; }
+find "$W/config" "$W/home" "$W/data" -type f | head -50
+find "$W/config" "$W/home" \( -name "Config*.xml" -o -name "Log*.txt" \) | while read f; do cp "$f" "$RES/$(basename "$f")"; done
+exit 0
