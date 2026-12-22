@@ -14,7 +14,7 @@ IMG=/tmp/card.img; CARD="/media/MPC TEST"; mkdir -p "$CARD"; truncate -s 3G $IMG
 if grep -q exfat /proc/filesystems; then mkfs.exfat $IMG > /dev/null; else mkfs.ext4 -q $IMG; fi
 mount -o loop,noexec,nosuid,nodev $IMG "$CARD"; cp -r "$OUT/Launchers" "$CARD/"
 # the same system plus a pretend sound card
-docker build -q -t renoise-mpc-test "$HERE/fake-sound" && c=$(docker create renoise-mpc-test /bin/true) \
+docker build --progress=plain -t renoise-mpc-test "$HERE/fake-sound" && c=$(docker create renoise-mpc-test /bin/true) \
 	&& docker export "$c" | gzip -1 > "$CARD/Launchers/Renoise/system.tar.gz"
 APPDIR="$CARD/Launchers/Renoise"
 mkdir -p /tmp/stub; printf '#!/bin/sh\necho "$@" >> /tmp/stub/calls\n' > /tmp/stub/systemctl; chmod +x /tmp/stub/systemctl
