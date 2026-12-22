@@ -178,11 +178,12 @@ int main(int argc, char **argv) {
 	dpy = XOpenDisplay(NULL);
 	if (argc == 5 && !strcmp(argv[1], "--send")) {
 		int ch = atoi(argv[2]), n = strtol(argv[3], NULL, 0), v = atoi(argv[4]);
-		if (argv[4] && ch == 10) { pad(n, v); usleep(200000); pad(n, 0); }
+		if (ch == 10) { pad(n, v); usleep(200000); pad(n, 0); }
 		else buttonDown(n);
 		if (dpy) XSync(dpy, 0);
 		return 0;
 	}
+	if (argc == 3 && !strcmp(argv[1], "--lua")) { lua(argv[2]); return 0; }
 	if (argc < 6) { fprintf(stderr, "usage: %s <pid> <touch pid> <quit note> <hold ms> <pad base>\n", argv[0]); return 2; }
 	app = atoi(argv[1]); touch = atoi(argv[2]);
 	int quit = strtol(argv[3], NULL, 0), hold = atoi(argv[4]);

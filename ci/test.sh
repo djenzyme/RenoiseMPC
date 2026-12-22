@@ -13,6 +13,9 @@ modprobe exfat; modprobe vkms; modprobe uinput
 IMG=/tmp/card.img; CARD="/media/MPC TEST"; mkdir -p "$CARD"; truncate -s 3G $IMG
 if grep -q exfat /proc/filesystems; then mkfs.exfat $IMG > /dev/null; else mkfs.ext4 -q $IMG; fi
 mount -o loop,noexec,nosuid,nodev $IMG "$CARD"; cp -r "$OUT/Launchers" "$CARD/"
+# the same system plus a pretend sound card
+docker build -q -t renoise-mpc-test "$HERE/fake-sound" && c=$(docker create renoise-mpc-test /bin/true) \
+	&& docker export "$c" | gzip -1 > "$CARD/Launchers/Renoise/system.tar.gz"
 APPDIR="$CARD/Launchers/Renoise"
 mkdir -p /tmp/stub; printf '#!/bin/sh\necho "$@" >> /tmp/stub/calls\n' > /tmp/stub/systemctl; chmod +x /tmp/stub/systemctl
 mount -o remount,exec /dev/shm
@@ -24,7 +27,12 @@ if [ -n "$vk" ] && [ -e /dev/uinput ]; then
 	dev=$(basename "$(dirname "$(dirname "$(grep -l "Fake ILI210x" /sys/class/input/event*/device/name)")")")
 	screen=(MPC_TOUCH="/dev/input/$dev" MPC_DRM="$(basename "$vk")" MPC_OUTPUT="${con#*-}" "MPC_TEST_MODE=73.0 800 840 860 900 1280 1300 1310 1350 -hsync -vsync")
 else screen=(MPC_BACKEND=headless); touch /dev/shm/notouch; fi
-launch() { env PATH="/tmp/stub:$PATH" "${screen[@]}" MPC_TEST_HOOK=/dev/shm/hook.sh timeout 300 busybox sh "$APPDIR/run.sh"; }
+cat > /dev/shm/pre.sh <<'H'
+jackd -r -d dummy -r 44100 -p 512 > /tmp/jackd.txt 2>&1 &
+sleep 2
+H
+sound='type jack playback_ports { 0 system:playback_1 1 system:playback_2 } capture_ports { 0 system:capture_1 1 system:capture_2 }'
+launch() { env MPC_TEST_PRE=/dev/shm/pre.sh MPC_TEST_PRELOAD=/opt/mpc/fakecard.so JACK_NO_AUDIO_RESERVATION=1 "MPC_TEST_SLAVE=$sound" PATH="/tmp/stub:$PATH" "${screen[@]}" MPC_TEST_HOOK=/dev/shm/hook.sh timeout 300 busybox sh "$APPDIR/run.sh"; }
 cat > /dev/shm/hook.sh <<'H'
 #!/bin/bash
 export WAYLAND_DISPLAY=wayland-mpc
@@ -41,7 +49,12 @@ while read -r name x y; do
 	   fi;;
 	esac
 done < /dev/shm/taps
-pkill -TERM -x mpc-touch; sleep 3; shot 98-quit
+/opt/mpc/mpc-controls --send 1 0x6B 100   # keyboard away
+song=$(ls /opt/renoise/*/Resources/Library/Songs/*Daed* | head -1)
+/opt/mpc/mpc-controls --lua "renoise.app():load_song('$song')"; sleep 4; shot 80-song
+/opt/mpc/mpc-controls --send 1 0x53 100; sleep 8; shot 81-song-playing; echo "test: load while playing"; top -b -n 1 | head -14
+for t in /proc/$1/task/*; do echo "$(cat $t/comm) $(chrt -p ${t##*/} 2>/dev/null | tr '\n' ' ')"; done | sort | uniq -c
+/opt/mpc/mpc-controls --send 1 0x51 100; sleep 1; pkill -TERM -x mpc-touch; sleep 3; shot 98-quit
 sleep 2; kill $K; kill -0 $1 2>/dev/null && { echo "test: still open, ending it"; kill -TERM $1; }
 H
 chmod 755 /dev/shm/hook.sh; cp "$HERE/taps.txt" /dev/shm/taps
@@ -63,6 +76,7 @@ C=$(ls "$APPDIR"/user/config/Renoise/V*/Config.xml | head -1); cp "$C" "$RES/Con
 check "MPC software stopped, then restarted" '[ "$(tr "\n" " " < /tmp/stub/calls)" = "stop acvs start acvs " ]'
 check "drive writable from inside" 'grep -q "drive: read/write OK" "$RES/session.txt"'
 check "Renoise started" 'grep -q "Enter MainLoop" "$RES/renoise.txt"'
+check "sound opened with 2 channels at 44100 Hz" 'grep -q "rtcap: .*2 channels, 44100 Hz.*: ok" "$RES/renoise.txt"'
 check "our settings accepted" 'grep -q "<OscServerEnabled>true" "$C" && grep -q "<WarpCursorOnDrag>false" "$C" && grep -q SkinColors "$C"'
 check "quits when asked" 'grep -q "Renoise exited with status 0" "$RES/session.txt" && ! grep -q "still open" "$RES/session.txt"'
 check "nothing left mounted" '! grep -q /tmp/renoise-mpc /proc/mounts'

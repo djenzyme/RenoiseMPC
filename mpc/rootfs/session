@@ -113,9 +113,10 @@ if [ -z "$BIN" ]; then
 fi
 /opt/mpc/mpc-config "$BIN"
 cd "$(dirname "$BIN")"
+[ -n "$MPC_TEST_PRE" ] && . "$MPC_TEST_PRE"
 # keep Renoise's sound thread below the threads that serve the touch screen (rtcap.c)
 ulimit -r 40
-LD_PRELOAD=/opt/mpc/rtcap.so ./renoise >> "$AL" 2>&1 &
+LD_PRELOAD="/opt/mpc/rtcap.so $MPC_TEST_PRELOAD" ./renoise >> "$AL" 2>&1 &
 PID=$!
 echo "Renoise pid $PID"
 /opt/mpc/mpc-touch $PID "$MPC_ROTATION" "${MPC_TOUCH:-/dev/input/event2}" "${MPC_LONG_PRESS_MS:-600}" &
