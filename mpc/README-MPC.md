@@ -15,6 +15,9 @@ Touch
   two fingers         scroll                      two-finger tap    on-screen keyboard
   three fingers       slide: move the view; hold still 2 s: quit
 
+  Info windows: drag them by the title bar, close them with the X. While Preferences is open, PLAY, STOP, REC,
+  LOOP, UNDO, - and + do nothing (Renoise can crash otherwise); holding STOP still quits.
+
 MPC controls
   pads                notes, with velocity        - / +             octave down / up (pads too)
   PLAY                play / stop                 PLAY START        play from the top

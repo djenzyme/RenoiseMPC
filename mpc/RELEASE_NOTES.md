@@ -8,10 +8,14 @@ Test version. Runs [Renoise](https://www.renoise.com) full screen on the MPC Liv
 
 All controls are in `README.txt`. 
 
-**New in v0.2**
-- Sound: normal priority, larger buffer, fewer threads, fast cores only (v0.1 was choppy on the MPC).
-- Everything 150% larger. The view slides with three fingers, or MAIN jumps left / right. `SCALE` in `run.sh` changes the size; 125 just fits.
-- Existing settings from v0.1 are kept.
+**New in v0.3**
+- Sound: Renoise asked to be woken only when the sound buffer was already empty, which gave a gap at every buffer on the MPC. A sound thread of our own now sits between Renoise and the device.
+- Info windows (Preferences, song comments...) have a title bar again: large, to drag by finger, with a close button.
+- A crash avoided: Renoise can crash when a button is pressed while Preferences is open and a song loads. Those buttons do nothing while Preferences is open.
+- Pads reach Renoise as ordinary MIDI.
 
-Tested with the Renoise 3.5.5 demo on a virtual screen, not yet on an MPC.
+**v0.2**
+- Everything 150% larger. The view slides with three fingers, or MAIN jumps left / right. `SCALE` in `run.sh` changes the size; 125 just fits.
+
+Tested with the Renoise 3.5.5 demo on a virtual screen with a pretend sound device, not yet on an MPC.
 Not made or supported by Renoise or Akai.

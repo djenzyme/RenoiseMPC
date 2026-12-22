@@ -9,7 +9,7 @@ Renoise is commercial software and is **not** in this repository or its releases
 - Install and controls: [mpc/README-MPC.md](mpc/README-MPC.md)
 - `mpc/launcher/run.sh` unpacks a small Ubuntu system (`ci/build.sh`) and your Renoise into RAM and starts `mpc/rootfs/session`
 - `mpc/mpc-touch.c` fingers to mouse, on-screen keyboard; `mpc/mpc-controls.c` pads and buttons, through Renoise's OSC server;
-  `mpc/rtcap.c` sound device and priority limit; `mpc/rootfs/mpc-config` first settings
+  `mpc/mpc-pcm.c` the sound thread between Renoise and the device; `mpc/rtcap.c` sound device and priority limit; `mpc/rootfs/mpc-config` first settings
 - Every push is tested with the Renoise demo on an ARM64 machine (`ci/test.sh`); screenshots and logs: branch `ci-results`
 
 Not made or supported by Renoise or Akai.
