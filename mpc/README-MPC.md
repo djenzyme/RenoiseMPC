@@ -1,0 +1,36 @@
+Renoise on the MPC Live III (test version)
+==========================================
+
+Renoise is not included. You need your own Linux ARM64 download from https://backstage.renoise.com
+(for example rns_355_linux_arm64.tar.gz; not the x86_64 one). The free demo works too.
+
+Install
+1. Copy the folder Launchers/Renoise to the MPC's SD card (exFAT), so you have Launchers/Renoise/run.sh.
+2. Copy your Renoise download into Launchers/Renoise as it is. Don't unpack it.
+3. On the MPC: Preferences > Enhancements on. Save your project, then start Renoise from Launchers.
+   The MPC software stops while Renoise runs and comes back when it closes. Starting takes a little while.
+
+Touch
+  tap / drag          mouse click / drag          hold still        right click (menus)
+  two fingers         scroll                      two-finger tap    on-screen keyboard
+  three fingers 2 s   quit
+
+MPC controls
+  pads                notes, with velocity        - / +             pads an octave down / up
+  PLAY                play / stop                 PLAY START        play from the top
+  STOP                stop; hold 1 s to quit      REC               edit mode on / off
+  LOOP                loop the pattern            UNDO              undo
+  SAVE / LOAD         save / load song            wheel             move up / down
+  step < >            left / right                bar << >>         previous / next track
+  step buttons 1-8    Renoise's layouts 1-8 (the buttons at the top right of its window)
+  step buttons 9-16   9 top, 10 bottom, 11 right side, 12 disk browser, 13 pattern matrix (show / hide),
+                      14 instrument editor, 15 pattern editor, 16 on-screen keyboard
+  Hold STOP 5 s longer to force-quit without saving.
+
+Bigger or smaller: in Renoise, Edit > Preferences > GUI. Songs: folder Renoise on the card.
+MIDI keyboards plugged into the MPC play the selected instrument.
+
+Problems: this test version writes logs to Launchers/Renoise/logs. LOGS=0 at the top of run.sh turns them off.
+
+Renoise's OSC server is switched on (port 8000) for the pads and buttons; other devices on the same network
+could reach it. Not made or supported by Renoise or Akai.

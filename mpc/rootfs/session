@@ -1,0 +1,133 @@
+#!/bin/bash
+# Runs inside the bundled system (chroot). Layers, from the screen up:
+#   weston    drives the panel: rotation, touch, graphics chip
+#   Xwayland  one full-screen X11 desktop inside it (Renoise is an X11 program)
+#   openbox   window manager: main window full screen, dialogs centred at their own size
+#   Renoise
+# mpc-touch turns fingers into a mouse and keyboard and draws the on-screen keyboard.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+APP=/opt/renoise
+L=/dev/null; WL=/dev/null; AL=/dev/null
+if [ "$MPC_LOGS" = 1 ]; then
+	L="$MPC_APP_DIR/logs/session.txt"; WL="$MPC_APP_DIR/logs/weston.txt"; AL="$MPC_APP_DIR/logs/renoise.txt"
+fi
+exec >> "$L" 2>&1 < /dev/null
+echo "session $(date) $(cat /opt/mpc/VERSION)"
+grep " /Drive " /proc/mounts
+df -h /Drive | tail -1
+probe="$MPC_APP_DIR/user/.write-test"
+if echo ok > "$probe" && [ "$(cat "$probe")" = ok ]; then echo "drive: read/write OK"; else echo "drive: NOT WRITABLE"; fi
+rm -f "$probe"
+
+export XDG_RUNTIME_DIR=/tmp/runtime XDG_CACHE_HOME=/tmp/cache
+export XDG_CONFIG_HOME="$MPC_APP_DIR/user/config" XDG_DATA_HOME=/Drive   # Renoise's user library: /Drive/Renoise/User Library
+export HOME=/Drive/Renoise LANG=C.UTF-8
+mkdir -p -m 700 $XDG_RUNTIME_DIR; mkdir -p $XDG_CACHE_HOME "$XDG_CONFIG_HOME"
+chmod 1777 /tmp
+
+# Always draw through the graphics chip's normal path. Otherwise weston passes whole windows to the
+# display chip when it can and lets that rotate them, which on the MPC Live III turned them 180 degrees
+# the wrong way (v0.1: the picture flipped back and forth, and taps landed on the opposite side).
+export WESTON_FORCE_RENDERER=1
+
+backend="${MPC_BACKEND:-drm}"
+output="${MPC_OUTPUT:-DSI-1}"; [ "$backend" = headless ] && output=headless
+cat > /tmp/weston.ini <<-EOF
+	[core]
+	shell=kiosk-shell.so
+	idle-time=0
+	require-input=false
+	[shell]
+	locking=false
+	[output]
+	name=$output
+	transform=$MPC_ROTATION
+	${MPC_TEST_MODE:+mode=$MPC_TEST_MODE}
+EOF
+
+WPID=
+start_weston() {   # <seat backend> <renderer>
+	echo "weston: seat=$1 renderer=$2"
+	rm -f $XDG_RUNTIME_DIR/wayland-mpc*
+	local args=(--config=/tmp/weston.ini --backend=$backend --renderer=$2 --socket=wayland-mpc)
+	if [ "$backend" = headless ]; then
+		args+=(--width=800 --height=1280 --transform="$MPC_ROTATION" --debug)
+	else
+		# the card that drives the panel (the graphics chip has a card of its own, without outputs)
+		local c=/sys/class/drm/card0-DSI-1; [ -e $c ] || c=$(ls -d /sys/class/drm/card*-* 2>/dev/null | head -1)
+		c=${c##*/}; args+=(--drm-device="${MPC_DRM:-${c%%-*}}")
+		[ -n "$MPC_TEST_HOOK" ] && args+=(--debug)
+	fi
+	echo "==== seat=$1 renderer=$2" >> "$WL"
+	LIBSEAT_BACKEND=$1 SEATD_VTBOUND=0 weston "${args[@]}" >> "$WL" 2>&1 &
+	WPID=$!
+	for i in $(seq 100); do
+		[ -S $XDG_RUNTIME_DIR/wayland-mpc ] && { sleep 0.5; kill -0 $WPID 2>/dev/null && return 0; }
+		kill -0 $WPID 2>/dev/null || break
+		sleep 0.1
+	done
+	kill -9 $WPID 2>/dev/null; wait $WPID 2>/dev/null
+	echo "weston did not start this way"
+	return 1
+}
+
+case "$MPC_RENDERER" in
+	gl)       tries="noop:gl builtin:gl";;
+	software) tries="noop:pixman builtin:pixman";;
+	*)        tries="noop:gl builtin:gl noop:pixman builtin:pixman";;
+esac
+ok=0
+for t in $tries; do
+	if start_weston "${t%%:*}" "${t##*:}"; then ok=1; break; fi
+done
+[ $ok = 1 ] || { echo "no display"; exit 1; }
+
+mkdir -p -m 1777 /tmp/.X11-unix
+xargs=(:5 -fullscreen -geometry 1280x800 -nolisten tcp -ac); [ "${t##*:}" = pixman ] && xargs+=(-shm)
+WAYLAND_DISPLAY=wayland-mpc Xwayland "${xargs[@]}" >> "$WL" 2>&1 &
+XPID=$!
+for i in $(seq 100); do [ -S /tmp/.X11-unix/X5 ] && break; kill -0 $XPID 2>/dev/null || break; sleep 0.1; done
+[ -S /tmp/.X11-unix/X5 ] || { echo "X11 desktop did not start"; kill $WPID; exit 1; }
+export DISPLAY=:5
+openbox --sm-disable --config-file /opt/mpc/openbox.xml >> "$WL" 2>&1 &
+OPID=$!
+aplay -l 2>/dev/null | grep '^card'
+
+# Sound: one device, 44.1 kHz only, 30 channels out and 26 in. Outs 1/2 and ins 1/2 are used.
+/opt/mpc/mpc-sound > /etc/asound.conf
+if [ "$MPC_LOGS" = 1 ]; then
+	{ cat /etc/asound.conf /proc/asound/card0/stream0; aplay -L; } > "$MPC_APP_DIR/logs/sound.txt" 2>&1
+	( last=; while sleep 3; do
+		now=$(cat /proc/asound/card0/pcm0p/sub0/hw_params 2>/dev/null)
+		[ "$now" != "$last" ] && { echo "---- playback: $(date)"; echo "$now"; last=$now; }
+	done ) >> "$MPC_APP_DIR/logs/sound.txt" 2>&1 &
+	SPID=$!
+fi
+
+# Renoise, as downloaded by the user
+BIN=$(ls -d $APP/*/renoise 2>/dev/null | head -1)
+if [ -z "$BIN" ]; then
+	/opt/mpc/mpc-message "Renoise not found" "Copy your Linux ARM64 download (.tar.gz) from backstage.renoise.com into Launchers/Renoise on this drive." \
+		"Tap the screen to go back to the MPC." "$MPC_ROTATION" "${MPC_TOUCH:-/dev/input/event2}"
+	kill $SPID $OPID $XPID $WPID 2>/dev/null; exit 1
+fi
+/opt/mpc/mpc-config "$BIN"
+cd "$(dirname "$BIN")"
+# keep Renoise's sound thread below the threads that serve the touch screen (rtcap.c)
+ulimit -r 40
+LD_PRELOAD=/opt/mpc/rtcap.so ./renoise >> "$AL" 2>&1 &
+PID=$!
+echo "Renoise pid $PID"
+/opt/mpc/mpc-touch $PID "$MPC_ROTATION" "${MPC_TOUCH:-/dev/input/event2}" "${MPC_LONG_PRESS_MS:-600}" &
+TPID=$!
+/opt/mpc/mpc-controls $PID $TPID "$MPC_EXIT_NOTE" "$MPC_EXIT_HOLD_MS" "${MPC_PAD_BASE:-48}" &
+[ -n "$MPC_TEST_HOOK" ] && "$MPC_TEST_HOOK" $PID &
+wait $PID
+status=$?
+if [ $status -gt 128 ]; then echo "Renoise ended by signal $((status - 128))"; else echo "Renoise exited with status $status"; fi
+[ "$MPC_LOGS" = 1 ] && cat "$XDG_CONFIG_HOME"/Renoise/V*/Log.txt >> "$AL" 2>/dev/null
+sync
+kill $SPID $OPID $XPID $WPID 2>/dev/null
+for i in $(seq 30); do kill -0 $WPID 2>/dev/null || break; sleep 0.1; done
+kill -9 $OPID $XPID $WPID 2>/dev/null
+exit 0

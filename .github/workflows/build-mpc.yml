@@ -1,0 +1,43 @@
+name: Renoise launcher for MPC Live III
+# Builds the launcher (without Renoise) and tests it with the free Renoise demo.
+# Logs and screenshots: branch ci-results.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["README.md"]
+concurrency:
+  group: build-mpc
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          bash ci/build.sh "$RUNNER_TEMP/out" > "$RUNNER_TEMP/results/build-log.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/results/build-log.txt"; exit 1; }
+      - name: Test
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q busybox-static exfatprogs imagemagick
+          sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" || true
+          r=0; sudo bash ci/test.sh "$RUNNER_TEMP/out" "$RUNNER_TEMP/results" > "$RUNNER_TEMP/test-log.txt" 2>&1 || r=$?
+          tail -60 "$RUNNER_TEMP/test-log.txt"; exit $r
+      - name: Keep logs and screenshots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo chown -R "$USER" "$RUNNER_TEMP/results"; cp "$RUNNER_TEMP/test-log.txt" "$RUNNER_TEMP/results/" || true
+          cd "$RUNNER_TEMP/results"; echo "$GITHUB_SHA" > commit.txt; git init -q -b ci-results && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Results for $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" ci-results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Renoise-MPC-Launcher
+          path: ${{ runner.temp }}/out

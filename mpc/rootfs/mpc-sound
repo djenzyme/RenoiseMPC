@@ -1,0 +1,20 @@
+#!/bin/bash
+# Prints the ALSA configuration: "mpc_out" = outs 1/2, "mpc_in" = the two analogue inputs (left to itself
+# ALSA averages all 26 inputs for a mono recording, which is far too quiet). MPC_TEST_SLAVE: tests only.
+if [ -n "$MPC_TEST_SLAVE" ]; then
+	echo "pcm.mpc_out { type plug slave.pcm { $MPC_TEST_SLAVE } }"; echo 'pcm.mpc_in { type plug slave.pcm "null" }'
+	exit 0
+fi
+read -r in1 in2 inputs < <(/opt/mpc/mpc-inputs)
+capture='pcm "hw:0,0" rate 44100'
+[ "${inputs:-0}" -gt 2 ] && capture="pcm {
+	type route
+	slave { pcm \"hw:0,0\" format S32_LE channels $inputs }
+	ttable { 0.$in1 1 1.$in2 1 }
+} rate 44100"
+cat <<-EOF
+	pcm.mpc_out { type plug slave { pcm "hw:0,0" rate 44100 } }
+	pcm.mpc_in { type plug slave { $capture } }
+	pcm.!default { type asym playback.pcm "mpc_out" capture.pcm "mpc_in" }
+	ctl.!default { type hw card 0 }
+EOF
