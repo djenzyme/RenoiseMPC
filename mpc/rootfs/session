@@ -112,12 +112,13 @@ if [ -z "$BIN" ]; then
 	kill $SPID $OPID $XPID $WPID 2>/dev/null; exit 1
 fi
 /opt/mpc/mpc-config "$BIN"
+for f in "$XDG_CONFIG_HOME"/Renoise/V*/Log.txt; do [ -f "$f" ] && : > "$f"; done   # the wait below reads this run's log
 cd "$(dirname "$BIN")"
 # Renoise on the fast cores; the slow ones stay free for the screen, touch and the sound device's own work
 cap() { cat /sys/devices/system/cpu/cpu$1/cpu_capacity 2>/dev/null || echo 0; }
 top=0; fast=; isolated=$(cat /sys/devices/system/cpu/isolated 2>/dev/null)
 for i in $(seq 0 $(($(nproc --all) - 1))); do [ "$(cap $i)" -gt $top ] && top=$(cap $i); done
-for i in $(seq 0 $(($(nproc --all) - 1))); do [ $top -gt 0 ] && [ "$(cap $i)" = $top ] && fast="$fast,$i"; done
+for i in $(seq 0 $(($(nproc --all) - 1))); do [ $top -gt 0 ] && [ $(($(cap $i) * 10)) -ge $((top * 9)) ] && fast="$fast,$i"; done
 fast=${fast#,}; PIN=
 case "$fast" in *,*,*) [ -z "$isolated" ] && [ "$(echo "$fast" | tr , '\n' | wc -l)" -lt "$(nproc --all)" ] && PIN="taskset -c $fast";; esac
 echo "cores: $(for i in $(seq 0 $(($(nproc --all) - 1))); do printf '%s:%s ' $i "$(cap $i)"; done)isolated: ${isolated:-none}, Renoise on: ${fast:-all} (${PIN:-not pinned})"
@@ -129,7 +130,7 @@ echo "governors: $(cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor 
 LD_PRELOAD="/opt/mpc/rtcap.so $MPC_TEST_PRELOAD" $PIN ./renoise >> "$AL" 2>&1 &
 PID=$!
 echo "Renoise pid $PID"
-[ -e /tmp/hide-scopes ] && ( for i in $(seq 60); do grep -q "Enter MainLoop" "$XDG_CONFIG_HOME"/Renoise/V*/Log.txt && break; sleep 0.5; done
+[ -e /tmp/hide-scopes ] && ( for i in $(seq 60); do grep -q "Enter MainLoop" "$XDG_CONFIG_HOME"/Renoise/V*/Log.txt 2>/dev/null && break; sleep 0.5; done
 	sleep 1; /opt/mpc/mpc-controls --lua "renoise.app().window.upper_frame_is_visible=false" ) &
 /opt/mpc/mpc-touch $PID "$MPC_ROTATION" "${MPC_TOUCH:-/dev/input/event2}" "${MPC_LONG_PRESS_MS:-600}" &
 TPID=$!
