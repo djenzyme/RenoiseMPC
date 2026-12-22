@@ -21,14 +21,21 @@ export HOME=$W/home XDG_CONFIG_HOME=$W/config XDG_DATA_HOME=$W/data DISPLAY=:7
 mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
 Xvfb :7 -screen 0 1280x800x24 > /dev/null 2>&1 & sleep 2; openbox > /dev/null 2>&1 & sleep 1
 shot() { import -window root "$RES/$1.png"; }
-run() { ./renoise > "$RES/$1-stdout.txt" 2>&1 & P=$!; sleep 15; shot "$1-1"; }
+( while sleep 1; do pkill -x xmessage && echo "dismissed a message"; done ) &
+ls /proc/asound; cat /proc/asound/cards
+# a pretend sound device, so that Renoise finds something to open
+cat > /etc/asound.conf <<'C'
+pcm.!default { type null hint { show on description "Default" } }
+C
+timeout 5 aplay -L
+export -f 2>/dev/null; X="timeout 5 xdotool"
+run() { ./renoise > "$RES/$1-stdout.txt" 2>&1 & P=$!; sleep 25; shot "$1-1"; }
 run first
-wmctrl -l 2>/dev/null; xdotool search --name . getwindowname %@ 2>/dev/null
-xdotool key Escape; sleep 2; shot first-2
-WID=$(xdotool search --pid $P | tail -1); xprop -id "$WID" | head -40; xwininfo -id "$WID"
-ls /proc/$P/task | while read t; do chrt -p $t; done 2>/dev/null | sort | uniq -c
-xdotool search --name "Renoise" windowclose; sleep 4; shot first-3-close
-kill -0 $P && { xdotool key Return; sleep 3; shot first-4; kill -TERM $P; sleep 5; kill -9 $P; }
-find "$W/config" "$W/home" "$W/data" -type f | head -50
-find "$W/config" "$W/home" \( -name "Config*.xml" -o -name "Log*.txt" \) | while read f; do cp "$f" "$RES/$(basename "$f")"; done
+$X key Escape; sleep 2; shot first-2
+wmctrl -lpG
+WID=$(wmctrl -lp | awk '/enoise/{print $1; exit}'); timeout 5 xprop -id "$WID" | grep -v ICON | cut -c1-200 | head -40
+wmctrl -c Renoise; sleep 4; shot first-3-close; wmctrl -lpG
+if kill -0 $P; then $X key Return; sleep 3; shot first-4; kill -TERM $P; sleep 5; kill -9 $P; fi
+find "$W/config" "$W/home" "$W/data" | head -60
+for f in $(find "$W/config" "$W/home" -name "*.xml" -o -name "Log*.txt" | tr ' ' '?'); do cp $f "$RES/"; done
 exit 0
