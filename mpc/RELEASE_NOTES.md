@@ -12,6 +12,7 @@ All controls are in `README.txt`.
 - Sliding the view no longer leaves leftovers on the screen while a song is loading.
 - Faster pads: sound buffer 256 as standard. `SOUND_BUFFER` in `run.sh` raises it if large songs crackle.
 - No log files as standard (`LOGS=1` in `run.sh` turns them on).
+- Step buttons 9-15 cannot play notes any more (new in v0.4).
 
 **v0.4**
 - Step buttons 9-15 switch the panels directly. In v0.3 they could play notes instead when Renoise was busy.
