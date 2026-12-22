@@ -3,10 +3,12 @@
 set -u
 trap 'kill -9 $(jobs -p) 2>/dev/null' EXIT
 RES="$1"; mkdir -p "$RES"; W=$(mktemp -d); cd "$W"
-apt-get update -qq; apt-get install -y -qq xvfb openbox xdotool imagemagick libxtst6 libxcursor1 libxinerama1 \
-	libmpg123-0t64 libjack-jackd2-0 libasound2t64 alsa-utils x11-utils fonts-dejavu-core "linux-modules-extra-$(uname -r)" > /dev/null 2>&1
+apt-get update -qq
+apt-get install -y -qq xvfb openbox xdotool imagemagick libxtst6 libxcursor1 libxinerama1 libmpg123-0t64 \
+	libjack-jackd2-0 libasound2t64 alsa-utils x11-utils fonts-dejavu-core wmctrl > apt.txt 2>&1 || tail -5 apt.txt
+apt-get install -y -qq "linux-modules-extra-$(uname -r)" 2>&1 | tail -2
 modprobe snd-dummy; modprobe snd-seq; aplay -l
-for v in 3_4_2 3_4_3 3_5_5 3_5_4; do
+for v in 3_5_5; do
 	for u in "https://files.renoise.com/demo/Renoise_${v}_Demo_Linux_arm64.tar.gz" "https://files.renoise.com/demo/Renoise_${v}_Linux_arm64.tar.gz"; do
 		code=$(curl -sL -o r.tgz -w '%{http_code}' "$u"); echo "$code $u"
 		[ "$code" = 200 ] && gzip -t r.tgz 2>/dev/null && break 2
