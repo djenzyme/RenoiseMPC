@@ -1,20 +1,18 @@
-edit-menu 50 9
-close-menu 640 770
-disk-instr 1094 251
+edit-menu 75 14
+close-menu 640 330
+slide-left 3 900 400 500 400
+menu-after-slide 40 14
+close-menu 640 330
+main
+main
 @1 0x5D 100
+slide-up 3 500 600 500 300
 @1 0x5C 100
-@1 0x65 100
-@1 0x66 100
 @1 0x64 100
 @1 0x49 100
 @10 0x25 100
 @10 0x28 60
-@10 0x35 127
 @1 0x53 100
 @1 0x51 100
 keyboard
 key-q 170 580
-key-fn 270 765
-key-f2 260 500
-@1 0x36 100
-@10 0x25 100

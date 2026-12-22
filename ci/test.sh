@@ -38,24 +38,26 @@ cat > /dev/shm/hook.sh <<'H'
 export WAYLAND_DISPLAY=wayland-mpc
 ( while sleep 1; do pkill -x xmessage && echo "test: dismissed a message"; done ) & K=$!
 shot() { mkdir -p "/tmp/shot/$1"; cd "/tmp/shot/$1"; weston-screenshooter; cp *.png "/Drive/$1.png"; }
-sleep 25; shot 00-start; n=1
+sleep 28; shot 00-start; n=1
 song=$(ls /opt/renoise/*/Resources/Library/Songs/*Daed* | head -1)
 /opt/mpc/mpc-controls --lua "renoise.app():load_song('$song')"; sleep 5
 /opt/mpc/mpc-controls --send 1 0x53 100; sleep 8; shot 00-song-playing; echo "test: load while playing"; top -b -n 1 | sed -n '7,10p'
 /opt/mpc/mpc-controls --send 1 0x51 100; sleep 1; /opt/mpc/mpc-controls --lua "renoise.app():new_song()"; sleep 3
-while read -r name x y; do
+while read -r name x y more; do
 	i=$(printf %02d $n); n=$((n + 1))
 	case $name in
 	@*) /opt/mpc/mpc-controls --send "${name#@}" "$x" "$y"; sleep 1; shot "$i-ch${name#@}-$x";;
+	main) pkill -USR2 -x mpc-touch; sleep 1; shot "$i-$name";;
 	keyboard) pkill -USR1 -x mpc-touch; sleep 1; shot "$i-$name";;
 	*) if [ ! -e /dev/shm/notouch ]; then
-		echo "$x $y" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap
+		echo "$x $y $more" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap
 		while [ -e /dev/shm/tap ]; do sleep 0.1; done; sleep 1; shot "$i-$name"
 	   fi;;
 	esac
 done < /dev/shm/taps
-pkill -TERM -x mpc-touch; sleep 3; shot 98-quit
-if [ ! -e /dev/shm/notouch ]; then echo "640 448" > /dev/shm/tap; sleep 5; fi   # "No" to saving
+kill -0 $1 || echo "test: Renoise already gone"; pkill -USR1 -x mpc-touch; sleep 1; pkill -TERM -x mpc-touch; sleep 3; shot 98-quit
+if [ ! -e /dev/shm/notouch ]; then xprop -root _NET_CLIENT_LIST; read -r nx ny < <(xwininfo -name "Save changes?" 2>/dev/null | awk '/Absolute upper-left X/{x=$4} /Absolute upper-left Y/{y=$4} /Width/{w=$2} /Height/{h=$2} END{print int(x+w/2), int(y+h*0.86)}')
+echo "test: No button at $nx $ny"; echo "$nx $ny" > /dev/shm/tap; sleep 5; fi
 kill $K; kill -0 $1 2>/dev/null && { echo "test: still open, ending it"; kill -TERM $1; }
 H
 chmod 755 /dev/shm/hook.sh; cp "$HERE/taps.txt" /dev/shm/taps

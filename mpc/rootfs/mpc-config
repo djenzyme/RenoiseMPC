@@ -1,6 +1,6 @@
 #!/bin/bash
 # mpc-config <path of renoise>: settings Renoise needs on the MPC, written to its own settings file
-# before it starts. The first group is set on every start, the second only once (yours to change).
+# before it starts. The first file only when there is none yet; the settings at the end on every start.
 dir="$(dirname "$1")"
 V=$(sed -n 's/^RENOISE_VERSION=//p' "$dir/install.sh" | head -1)
 C="$XDG_CONFIG_HOME/Renoise/V$V/Config.xml"
@@ -11,8 +11,11 @@ if [ ! -s "$C" ]; then
 	<?xml version="1.0" encoding="UTF-8"?>
 	<RenoisePrefs doc_version="28">
 	  <GraphPortPrefs>
-	    <UIScaleFactor>Auto</UIScaleFactor>
-	    <WindowedMode>false</WindowedMode>
+	    <UIScaleFactor>${MPC_SCALE:-150}.0%</UIScaleFactor>
+	    <WindowedMode>true</WindowedMode>
+	    <WindowedModePosition>0,0</WindowedModePosition>
+	    <WindowedModeSize>1280,800</WindowedModeSize>
+	    <WindowedModeIsMaximized>false</WindowedModeIsMaximized>
 	    <MaxFrameRate>30</MaxFrameRate>
 	  </GraphPortPrefs>
 	  <ShowWelcomeDialog>false</ShowWelcomeDialog>
@@ -24,6 +27,7 @@ if [ ! -s "$C" ]; then
 	  <PlayerPrefs>
 	    <OscServerEnabled>true</OscServerEnabled>
 	    <OscServerPort>8000</OscServerPort>
+	    <NumberOfConcurrentAudioThreads>3</NumberOfConcurrentAudioThreads>
 	    <OscServerProtocol>Udp</OscServerProtocol>
 	  </PlayerPrefs>
 	  <MidiIO>
@@ -32,12 +36,33 @@ if [ ! -s "$C" ]; then
 	    <MasterInDeviceNameA>Renoise MIDI In Port A</MasterInDeviceNameA>
 	    <MasterInDeviceNameB>Renoise MIDI In Port B</MasterInDeviceNameB>
 	  </MidiIO>
+	  <AudioIO>
+	    <BufferLengths><BufferLength>11.6099777</BufferLength><BufferLength>10</BufferLength></BufferLengths>
+	    <NumberOfBuffers><NumberOfBuffer>3</NumberOfBuffer><NumberOfBuffer>2</NumberOfBuffer></NumberOfBuffers>
+	  </AudioIO>
 	</RenoisePrefs>
 	EOF
-	exit
+	first=1
 fi
 set_to() { sed -i "s|<$1>[^<]*</$1>|<$1>$2</$1>|" "$C"; }
 set_to WarpCursorOnDrag false      # a finger can't be moved back to where it started
 set_to OscServerEnabled true       # the MPC's pads and buttons come in this way
 set_to OscServerPort 8000
 set_to OscServerProtocol Udp
+set_to WindowedMode true          # a window can be larger than the screen, and be moved
+set_to WindowedModePosition 0,0
+set_to WindowedModeIsMaximized false
+set_to NumberOfConcurrentAudioThreads "${MPC_AUDIO_THREADS:-3}"
+ms=$(awk -v n="${MPC_SOUND_BUFFER:-512}" 'BEGIN { printf "%.7f", n * 1000 / 44100 }')
+sed -i "0,/<BufferLength>[^<]*</s//<BufferLength>$ms</; 0,/<NumberOfBuffer>[^<]*</s//<NumberOfBuffer>3</" "$C"
+
+# The size only when SCALE in run.sh was changed, so a size chosen inside Renoise stays. The scopes at the top
+# need too much height at the larger sizes: hidden then (step button 9 or Renoise's small arrow brings them back).
+mark="$MPC_APP_DIR/user/scale.txt"
+if [ -n "$first" ] || [ "$(cat "$mark" 2>/dev/null)" != "$MPC_SCALE" ]; then
+	echo "$MPC_SCALE" > "$mark"
+	set_to UIScaleFactor "$MPC_SCALE.0%"
+	set_to WindowedModeSize 1280,800
+	[ "$MPC_SCALE" -gt 100 ] && touch /tmp/hide-scopes
+fi
+exit 0

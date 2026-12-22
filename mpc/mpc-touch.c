@@ -13,11 +13,13 @@
  *   slide two fingers           scroll
  *   pinch                       zoom (Ctrl + wheel)
  *   tap with two fingers        keyboard on / off
+ *   slide three fingers         move the view, when Renoise is larger than the screen (SCALE in run.sh)
  *   hold three fingers 2 s      quit (Renoise asks to save); 5 s more: force-quit
  *
  * On the keyboard, a key stays down as long as the finger does (letters are piano keys in Renoise). "Fn" turns
  * the number row into F1-F12; "Move" puts the keyboard at the top or bottom.
- * SIGUSR1 (NOTES button, see mpc-controls) shows or hides the keyboard, SIGTERM (STOP held) asks to quit.
+ * SIGUSR1 (NOTES button, see mpc-controls) shows or hides the keyboard, SIGTERM (STOP held) asks to quit,
+ * SIGUSR2 (MAIN button) jumps between the left and right side of the view.
  */
 #define _GNU_SOURCE
 #include <X11/Xlib.h>
@@ -42,7 +44,7 @@
 enum { W = 1280, H = 800, KH = 330, SLOTS = 10 };
 static Display *dpy;
 static pid_t app;
-static volatile sig_atomic_t quitAsked, keysAsked;
+static volatile sig_atomic_t quitAsked, keysAsked, jumpAsked;
 
 static long long now(void) {
 	struct timespec t;
@@ -65,24 +67,53 @@ static void wheel(int b, int ctrl) {
 	click(b);
 	if (ctrl) key(XK_Control_L, 0);
 }
+static Window mainWindow(XWindowAttributes *at);
+/* ---- view: Renoise's window can be larger than the screen ---- */
+static Window viewWin;
+static int viewX, viewY, viewW, viewH;
+static int viewStart(void) {   /* finds the window; 0 if it fits the screen */
+	XWindowAttributes a;
+	Window c;
+	viewWin = mainWindow(&a);
+	if (!viewWin) return 0;
+	viewW = a.width; viewH = a.height;
+	XTranslateCoordinates(dpy, viewWin, DefaultRootWindow(dpy), 0, 0, &viewX, &viewY, &c);
+	return viewW > W || viewH > H || viewX < 0 || viewY < 0;
+}
+static void viewTo(double x, double y) {
+	int minX = viewW > W ? W - viewW : 0, minY = viewH > H ? H - viewH : 0;
+	int nx = x > 0 ? 0 : x < minX ? minX : (int)x, ny = y > 0 ? 0 : y < minY ? minY : (int)y;
+	if (nx == viewX && ny == viewY) return;
+	viewX = nx; viewY = ny;
+	XMoveWindow(dpy, viewWin, nx, ny);
+}
+static void viewJump(void) {
+	if (viewStart()) viewTo(viewX > (W - viewW) / 2 ? W - viewW : 0, viewY);
+}
+
 /* asks the window manager to close Renoise's main window, as its close button would */
-static void askQuit(void) {
+static Window mainWindow(XWindowAttributes *at) {   /* the largest one */
 	Window root = DefaultRootWindow(dpy);
 	Atom type; int fmt; unsigned long n = 0, left; unsigned char *d = NULL;
-	printf("asking Renoise to quit\n");
 	XGetWindowProperty(dpy, root, XInternAtom(dpy, "_NET_CLIENT_LIST", 0), 0, 100, 0, XA_WINDOW, &type, &fmt, &n, &left, &d);
 	Window best = 0; long area = 0;
 	for (unsigned long i = 0; d && i < n; i++) {
 		XWindowAttributes a;
 		if (XGetWindowAttributes(dpy, ((Window *)d)[i], &a) && (long)a.width * a.height > area) {
-			area = (long)a.width * a.height; best = ((Window *)d)[i];
+			area = (long)a.width * a.height; best = ((Window *)d)[i]; *at = a;
 		}
 	}
 	if (d) XFree(d);
+	return best;
+}
+static void askQuit(void) {
+	XWindowAttributes a;
+	Window best = mainWindow(&a);
+	printf("asking Renoise to quit\n");
 	if (!best) { kill(app, SIGTERM); return; }
 	XEvent e = { .xclient = { .type = ClientMessage, .window = best, .message_type = XInternAtom(dpy, "_NET_CLOSE_WINDOW", 0), .format = 32 } };
 	e.xclient.data.l[1] = 2;
-	XSendEvent(dpy, root, False, SubstructureNotifyMask | SubstructureRedirectMask, &e);
+	XSendEvent(dpy, DefaultRootWindow(dpy), False, SubstructureNotifyMask | SubstructureRedirectMask, &e);
 }
 static int onError(Display *d, XErrorEvent *e) { (void)d; (void)e; return 0; }   /* a window that just closed */
 
@@ -237,6 +268,8 @@ static Finger fin[SLOTS];
 static enum { IDLE, PENDING, DRAG, TWO, KEYS, DONE } state;
 static double startX, startY, cx0, cy0, d0, accX, accY, tapX = -999, tapY;
 static long long downAt, tapAt, threeSince = -1;
+static int three, sliding;
+static double slideX, slideY;
 static int twoMode, threeSent, longMs = 600;
 
 static int fingers(int *a, int *b) {
@@ -249,12 +282,20 @@ static int fingers(int *a, int *b) {
 static void step(int began) {
 	int a = 0, b = 0, n = fingers(&a, &b);
 	if (n >= 3) {
-		if (threeSince < 0) { threeSince = now(); threeSent = 0; }
+		static int count, canSlide;
+		static double baseX, baseY;
+		double sx = 0, sy = 0;
+		for (int i = 0; i < SLOTS; i++) if (fin[i].on) { sx += fin[i].x / n; sy += fin[i].y / n; }
+		if (!three) { three = 1; sliding = 0; canSlide = viewStart(); threeSince = now(); threeSent = 0; count = 0; }
+		if (n != count) { count = n; baseX = sx - viewX; baseY = sy - viewY; slideX = sx; slideY = sy; }   /* a finger more or less */
+		if (canSlide && !sliding && hypot(sx - slideX, sy - slideY) > 20) { sliding = 1; threeSince = -1; baseX = sx - viewX; baseY = sy - viewY; }
+		if (sliding) viewTo(sx - baseX, sy - baseY);
 		if (state == DRAG) button(1, 0);
 		if (state == KEYS) keyboardUp();
 		state = DONE;
 		return;
 	}
+	three = 0;
 	threeSince = -1;
 	if (n == 0) {
 		if (state == PENDING) {
@@ -318,7 +359,7 @@ static void onTime(void) {
 	/* The MPC's touch screen can lose a finger-up when two fingers lift together. After a two-finger
 	   gesture or a finished one, a finger that reports nothing for half a second is taken as lifted. */
 	int a, b, n = fingers(&a, &b);
-	if (n && threeSince < 0 && ((state == TWO && n == 1) || state == DONE)) {
+	if (n && !three && ((state == TWO && n == 1) || state == DONE)) {
 		int live = 0;
 		for (int i = 0; i < SLOTS; i++) {
 			if (fin[i].on && state == TWO && t - fin[i].last > 500) fin[i].on = 0;
@@ -328,7 +369,7 @@ static void onTime(void) {
 	}
 }
 
-static void onSignal(int s) { if (s == SIGTERM) quitAsked = 1; else keysAsked = 1; }
+static void onSignal(int s) { if (s == SIGTERM) quitAsked = 1; else if (s == SIGUSR2) jumpAsked = 1; else keysAsked = 1; }
 
 int main(int argc, char **argv) {
 	if (argc < 5) { fprintf(stderr, "usage: %s <pid> <rotation> <touch device> <long press ms>\n", argv[0]); return 2; }
@@ -336,7 +377,7 @@ int main(int argc, char **argv) {
 	app = atoi(argv[1]);
 	int r270 = strcmp(argv[2], "rotate-270") == 0;
 	longMs = atoi(argv[4]);
-	signal(SIGTERM, onSignal); signal(SIGUSR1, onSignal);
+	signal(SIGTERM, onSignal); signal(SIGUSR1, onSignal); signal(SIGUSR2, onSignal);
 
 	int fd = open(argv[3], O_RDONLY | O_NONBLOCK);
 	if (fd < 0) { printf("cannot open %s: %s\n", argv[3], strerror(errno)); return 1; }
@@ -366,6 +407,7 @@ int main(int argc, char **argv) {
 		poll(p, 2, state == IDLE ? 200 : 20);
 		if (p[0].revents & (POLLERR | POLLNVAL)) { printf("touch screen gone\n"); return 1; }
 		if (quitAsked) { quitAsked = 0; askQuit(); }
+		if (jumpAsked) { jumpAsked = 0; viewJump(); }
 		if (keysAsked) { keysAsked = 0; showKeyboard(!kbShown, kbY == 0); }
 		struct input_event ev;
 		while (read(fd, &ev, sizeof ev) == sizeof ev) {

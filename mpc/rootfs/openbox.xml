@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Window manager settings: main window fills the screen, dialogs keep their size and are centred.
+<!-- Window manager settings: the main window starts at the top left (it can be larger than the screen: mpc-touch
+     moves it), dialogs keep their size and are centred.
      No keyboard or mouse shortcuts of its own, so everything reaches Renoise. -->
 <openbox_config xmlns="http://openbox.org/3.4/rc">
   <focus><focusNew>yes</focusNew><followMouse>no</followMouse></focus>
@@ -14,6 +15,6 @@
   <applications>
     <application class="*"><decor>no</decor><focus>yes</focus></application>
     <application class="*" type="dialog"><decor>no</decor><position force="yes"><x>center</x><y>center</y></position></application>
-    <application class="*" type="normal"><decor>no</decor><maximized>yes</maximized></application>
+    <application class="*" type="normal" title="Renoise (*"><decor>no</decor><position force="yes"><x>0</x><y>0</y></position></application>
   </applications>
 </openbox_config>

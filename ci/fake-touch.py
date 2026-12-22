@@ -17,7 +17,23 @@ print("ready", flush=True)
 while True:
     if not os.path.exists("/dev/shm/tap"):
         time.sleep(0.05); continue
-    x, y = map(int, open("/dev/shm/tap").read().split())
+    a = list(map(int, open("/dev/shm/tap").read().split()))
+    panel = lambda x, y: (int(y / 800 * 2048), int((1 - x / 1280) * 2048))
+    if len(a) == 5:   # "3 x1 y1 x2 y2": three fingers slide from x1,y1 to x2,y2
+        print("slide", a[1:], flush=True)
+        for step in range(21):
+            for f in range(3):
+                px, py = panel(a[1] + (a[3] - a[1]) * step / 20 + f * 90, a[2] + (a[4] - a[2]) * step / 20)
+                ev(EV_ABS, SLOT, f)
+                if step == 0: ev(EV_ABS, TID, n + f)
+                ev(EV_ABS, MX, px); ev(EV_ABS, MY, py)
+            if step == 0: ev(EV_KEY, BTN_TOUCH, 1)
+            ev(EV_SYN, 0, 0); time.sleep(0.02)
+        for f in range(3):
+            ev(EV_ABS, SLOT, f); ev(EV_ABS, TID, -1)
+        ev(EV_KEY, BTN_TOUCH, 0); ev(EV_SYN, 0, 0)
+        n += 3; os.remove("/dev/shm/tap"); continue
+    x, y = a
     px, py = int(y / 800 * 2048), int((1 - x / 1280) * 2048)
     print("tap", x, y, "-> panel", px, py, flush=True)
     for t, c, v in ((EV_ABS, SLOT, 0), (EV_ABS, TID, n), (EV_ABS, MX, px), (EV_ABS, MY, py), (EV_KEY, BTN_TOUCH, 1),

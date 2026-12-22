@@ -13,6 +13,11 @@
 # Songs: <drive>/Renoise/ (inside Renoise the drive is called /Drive).
 
 # ---- settings -----------------------------------------------------------------------------------
+SCALE=150           # size of everything in Renoise, in percent: 100, 125 or 150. 125 just fits the screen;
+                    # at 150 slide the view with three fingers, or press MAIN to jump left / right
+SOUND_BUFFER=512    # 256, 512 or 1024 (three of these are used): higher = safer sound, slower response
+AUDIO_THREADS=3     # how many threads Renoise mixes with
+REALTIME=0          # 1 = real-time priority for sound (v0.1 did this and the sound was choppy)
 ROTATION=rotate-90  # if the picture is upside down, use rotate-270
 RENDERER=auto       # auto, gl (graphics chip) or software (slow, for troubleshooting)
 LONG_PRESS_MS=600   # hold a finger still this long for a right click (0 = off)
@@ -106,6 +111,7 @@ mount -o bind /proc "$R/proc" && mount -o bind /sys "$R/sys" && mount -o bind /d
 
 # where this folder is, as seen from inside
 export MPC_APP_DIR="/Drive/Launchers/$(basename "$D")"
+export MPC_SCALE="$SCALE" MPC_SOUND_BUFFER="$SOUND_BUFFER" MPC_AUDIO_THREADS="$AUDIO_THREADS" MPC_REALTIME="$REALTIME"
 export MPC_ROTATION="$ROTATION" MPC_RENDERER="$RENDERER" MPC_LOGS="$LOGS"
 export MPC_LONG_PRESS_MS="$LONG_PRESS_MS"
 export MPC_PAD_BASE="$PAD_BASE"

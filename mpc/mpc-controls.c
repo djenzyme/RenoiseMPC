@@ -11,6 +11,7 @@
  *   UNDO  SAVE  LOAD    undo, save, load     LOOP         loop the pattern on / off
  *   wheel               line up / down       step < >     cursor left / right
  *   bar << >>           previous / next track             NOTES   on-screen keyboard
+ *   MAIN                view to the left / right side, when Renoise is larger than the screen
  *   step buttons 1-8    Renoise's layouts 1-8 (F1-F8)
  *   step buttons 9-16   show / hide: 9 top, 10 bottom, 11 right, 12 disk browser, 13 pattern matrix;
  *                       14 instrument editor, 15 back to the pattern, 16 on-screen keyboard
@@ -108,6 +109,7 @@ static void buttonDown(int n) {
 	case 0x68: key(XK_m, 4); break;
 	case 0x69: key(XK_i, 4); break;
 	case 0x6A: lua("renoise.app().window.active_middle_frame=renoise.ApplicationWindow.MIDDLE_FRAME_PATTERN_EDITOR"); break;
+	case 0x34: if (touch > 0) kill(touch, SIGUSR2); break;
 	case 0x6B: case 0x72: case 0x7F: if (touch > 0) kill(touch, SIGUSR1); break;
 	default: if (n >= 0x5C && n <= 0x63) key(XK_F1 + n - 0x5C, 0);
 	}

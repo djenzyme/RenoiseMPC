@@ -13,7 +13,7 @@ Install
 Touch
   tap / drag          mouse click / drag          hold still        right click (menus)
   two fingers         scroll                      two-finger tap    on-screen keyboard
-  three fingers 2 s   quit
+  three fingers       slide: move the view; hold still 2 s: quit
 
 MPC controls
   pads                notes, with velocity        - / +             octave down / up (pads too)
@@ -22,12 +22,16 @@ MPC controls
   LOOP                loop the pattern            UNDO              undo
   SAVE / LOAD         save / load song            wheel             move up / down
   step < >            left / right                bar << >>         previous / next track
+  MAIN                jump between the left and right side
   step buttons 1-8    Renoise's layouts 1-8 (the buttons at the top right of its window)
   step buttons 9-16   9 top, 10 bottom, 11 right side, 12 disk browser, 13 pattern matrix (show / hide),
                       14 instrument editor, 15 pattern editor, 16 on-screen keyboard
   Hold STOP 5 s longer to force-quit without saving.
 
-Bigger or smaller: in Renoise, Edit > Preferences > GUI. Songs: folder Renoise on the card.
+Size: SCALE at the top of run.sh. At 150 (standard) Renoise is wider than the screen: slide with three fingers
+or press MAIN. 125 just fits. The scopes at the top are hidden; step button 9 shows them.
+Sound: if it crackles, set SOUND_BUFFER=1024 in run.sh; for a faster response from the pads try 256.
+Songs: folder Renoise on the card.
 MIDI keyboards plugged into the MPC play the selected instrument.
 
 Problems: this test version writes logs to Launchers/Renoise/logs. LOGS=0 at the top of run.sh turns them off.
